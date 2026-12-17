@@ -2,11 +2,10 @@
 <html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mano treniruotės</title>
 <meta name="description" content="Treniruočių programėlė: įkelk savo planą iš Excel ir žymėk svorius bei pakartojimus.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Treniruotės"><meta name="theme-color" content="#2540c9">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Treniruotės"><meta name="theme-color" content="#0b0b0c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#11131c);--ink:light-dark(#14172a,#f0f1f7);--mut:light-dark(#585d75,#a6abc2);--line:light-dark(#dcdeea,#2d3146);--soft:light-dark(#eef0fb,#1c2032);--hero:light-dark(#2540c9,#2238ab);--act:light-dark(#2540c9,#8fa1ff);--onact:light-dark(#fff,#10142b);--ok:light-dark(#137a43,#5fd093);--bad:light-dark(#c01f2e,#ff8790);--badbg:light-dark(#fdebec,#3a1a20)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0b0b0c;--ink:#f6f6f7;--mut:#a6a6ae;--line:#2b2b30;--soft:#17171a;--hero:#0b0b0c;--act:#ff5a67;--fill:#e0182d;--onact:#fff;--ok:#e0182d;--bad:#ff5a67;--badbg:#1d1315}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
 body.rest{padding-bottom:176px}
@@ -18,44 +17,41 @@ button{cursor:pointer;border:0;background:none;min-height:44px;padding:0 14px;bo
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .w{max-width:680px;margin:0 auto;padding:0 16px}
 .hero{background:var(--hero);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 22px}.hero :focus-visible{outline-color:#fff}
-.hero p{margin:6px 0 0;color:#dfe4ff}
+.hero p{margin:6px 0 0;color:var(--mut)}
 .row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
-.pri{background:var(--act);color:var(--onact);font-weight:600;font-size:18px;min-height:54px;width:100%}
-.hero .pri{background:#fff;color:#1c319f;margin-top:16px}
-.sec{border:1.5px solid var(--line);font-weight:500}.hero .sec{border-color:#8f9ff0;color:#fff}
+.pri{background:var(--fill);color:var(--onact);font-weight:600;font-size:18px;min-height:54px;width:100%}
+.hero .pri{margin-top:18px}
+.sec{border:1.5px solid var(--line);font-weight:500}.hero .sec{border-color:#4b4b52;color:#fff}
 .lnk{color:var(--act);font-weight:600;padding:0 4px}a{color:var(--act);font-weight:600}
 a.btn{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;text-decoration:none}
-.mut{color:var(--mut)}.sm{font-size:14px}.up{color:var(--ok);font-weight:600}.dn{color:var(--bad);font-weight:600}.num{font-variant-numeric:tabular-nums}
-/* štanga */
-.bar{display:flex;align-items:center;height:104px;margin:14px 0 2px;position:relative}
-.bar::before{content:"";position:absolute;inset:calc(50% - 4px) 0;background:#c7cdea;border-radius:4px}
-.side{display:flex;align-items:center;gap:3px;flex:1;position:relative}.side.l{flex-direction:row-reverse}
-.side::before{content:"";width:8px;height:30px;background:#c7cdea;border-radius:3px}
-.side i{width:clamp(9px,3.4vw,18px);border-radius:4px;border:2px dashed #8f9ff0;background:var(--hero)}
-.side i.on{border:0;background:var(--c)}.side i.new{animation:load .45s cubic-bezier(.2,.8,.3,1.2)}
-.grip{flex:0 0 30%}
-@keyframes load{from{transform:translateX(var(--d));opacity:0}}
+.mut{color:var(--mut)}.sm{font-size:14px}.up{color:var(--ink);font-weight:600}.dn{color:var(--bad);font-weight:600}.num{font-variant-numeric:tabular-nums}
+/* žiedas */
+.ring{position:relative;flex:none;display:grid;place-items:center}.ring svg{position:absolute;inset:0;width:100%;height:100%}.ring path{fill:none;stroke-width:9}.ring .t{stroke:#303036}.ring .f{stroke:var(--fill)}.ring .f.an{animation:fill .7s cubic-bezier(.3,.7,.2,1) both}
+.ring b{font:700 calc(var(--s)*.27)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.ring small{display:block;font-size:13px;color:var(--mut);text-align:center}
+@keyframes fill{from{stroke-dasharray:var(--p) 2}}
+.wk{gap:20px;margin-bottom:20px}.wk .big{font-size:27px}
 /* sąrašai */
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin:16px 0}
-.seg button{padding:0 4px;font-weight:500}.seg [aria-pressed=true]{background:var(--act);color:var(--onact);font-weight:600}
+.seg button{padding:0 4px;font-weight:500}.seg [aria-pressed=true]{background:var(--fill);color:var(--onact);font-weight:600}
 .li{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line);border-radius:0}
 .li>div{flex:1}.li b{font-weight:600;display:block;line-height:1.3}.li span{display:block}
 .li .let{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;line-height:1;background:var(--soft);font:700 18px/1 "Barlow Condensed",sans-serif}
-.li .let.on{background:var(--ok);color:var(--bg)}
+.li .let.on{background:var(--fill);color:#fff}
 .note{background:var(--soft);border-radius:12px;padding:12px 14px;margin:14px 0}.note p:last-child{margin:0}.note.bad{background:var(--badbg)}
 /* pratimas */
-.hero.top{position:sticky;top:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 0 10px}.top .bar{height:58px;margin:4px 0 0}.top h1{font-size:25px}
+.hero.top{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 0 10px}.top h1{font-size:25px}
 .ex{border-bottom:1px solid var(--line)}.ex .li{border:0}.ex.open{background:var(--soft);margin:8px -16px;padding:4px 16px 18px;border:0}
 .ex.open .let:not(.on){background:var(--bg)}
-.goal{display:flex;gap:22px;margin:2px 0 12px;flex-wrap:wrap}.goal div{font:700 23px/1.1 "Barlow Condensed",sans-serif}.goal small{display:block;font:400 14px/1.4 Barlow,sans-serif;color:var(--mut)}
+.goal{display:flex;gap:22px;margin:2px 0 12px;flex-wrap:wrap}.goal div{font:700 23px/1.1 "Barlow Condensed",sans-serif}.goal button{padding:0;text-align:left;font:700 23px/1.1 "Barlow Condensed",sans-serif;border-radius:6px}.goal u{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;border-radius:50%;background:#37373d;color:#fff;text-decoration:none;font-weight:600;font-size:13px}.goal small{display:block;font:400 14px/1.4 Barlow,sans-serif;color:var(--mut)}
 .set{margin-top:12px}.set>.row{gap:8px}
-.step{flex:1;display:flex;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
-.step button{flex:0 0 36px;padding:0;font-size:22px;min-height:52px;border-radius:0;color:var(--act)}
+.step{flex:1;display:flex;background:var(--bg);border:1.5px solid #3a3a40;border-radius:14px;overflow:hidden}
+.step button{flex:0 0 52px;padding:0;font-size:28px;font-weight:500;min-height:62px;border-radius:0;color:#fff;background:#26262b}.step button:active{background:var(--fill)}
 .step label{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:13px;line-height:1.1;color:var(--mut)}
-.step input{width:100%;border:0;background:none;text-align:center;font-weight:600;font-size:19px;padding:0;color:var(--ink);outline-offset:-3px}
-.step input::placeholder{color:var(--mut);opacity:.75;font-weight:500}
-.chk{flex:0 0 54px;height:56px;padding:0;border:2px solid var(--act);color:var(--act);font-size:25px;font-weight:700;background:var(--bg);border-radius:12px}
-.chk[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.step input{width:100%;border:0;background:none;text-align:center;font-weight:600;font-size:21px;padding:0;color:var(--ink);outline-offset:-3px}
+.step input::placeholder{color:var(--mut);opacity:1;font-weight:500}
+.chk{width:100%;min-height:52px;margin-top:8px;border:2px solid var(--fill);color:#fff;font-weight:600;font-size:17px;border-radius:14px}
+.chk.ok{display:flex;align-items:center;gap:12px;background:#26262b;border-color:transparent;text-align:left;margin:0}.chk.ok b{flex:1;font-size:18px}.chk.ok i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center;animation:pop .3s}
+@keyframes pop{from{transform:scale(.3)}}
 details{border-bottom:1px solid var(--line)}summary{cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font-size:24px;color:var(--act);font-weight:500}details[open]>summary::after{content:"−"}
 .ex details{border:0}.ex summary{min-height:44px;color:var(--act)}
@@ -64,17 +60,18 @@ summary::after{content:"+";font-size:24px;color:var(--act);font-weight:500}detai
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:9}nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px calc(8px + env(safe-area-inset-bottom))}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:500;color:var(--mut);padding:4px 0;min-height:54px}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{color:var(--act);font-weight:600}
-#tm{position:fixed;inset:auto 0 calc(67px + env(safe-area-inset-bottom));z-index:8;background:var(--ink);color:var(--bg);padding:8px 0}#tm .big{font-size:34px;min-width:74px}#tm .row{gap:7px}#tm button{flex:none;white-space:nowrap;padding:0 9px;border:1.5px solid color-mix(in srgb,var(--bg) 40%,transparent)}#tm.end{background:var(--ok)}
+#tm i{position:absolute;inset:0 auto auto 0;height:3px;background:var(--fill);width:100%;transform-origin:left}#tm{position:fixed;inset:auto 0 calc(67px + env(safe-area-inset-bottom));z-index:8;background:#1d1d21;color:#fff;padding:10px 0 8px}#tm .big{font-size:34px;min-width:74px}#tm .row{gap:7px}#tm button{flex:none;white-space:nowrap;padding:0 9px;border:1.5px solid #4b4b52}#tm.end{background:var(--fill)}
 #tst{position:fixed;inset:calc(12px + env(safe-area-inset-top)) 16px auto;z-index:20;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;text-align:center}
 [hidden]{display:none!important}
-dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 24px));max-height:86vh;padding:20px 18px;overflow:auto}dialog::backdrop{background:#0009}
+dialog{border:0;border-radius:18px;border:1px solid #37373d;background:#1b1b1f;color:var(--ink);width:min(440px,calc(100% - 24px));max-height:86vh;padding:20px 18px;overflow:auto}dialog::backdrop{background:#0009}
+.stats{display:flex;gap:8px;margin-top:18px}.stats div{flex:1;background:var(--soft);border-radius:14px;padding:12px;font-size:14px;color:var(--mut)}.stats b{display:block;font:700 29px/1.1 "Barlow Condensed",sans-serif;color:#fff}
+.conf i{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;animation:drop 2.4s ease-in both}@keyframes drop{to{transform:translate(var(--x),520px) rotate(var(--r));opacity:0}}@media(prefers-reduced-motion:reduce){.conf{display:none}}
 /* grafikai */
-.bars{display:flex;align-items:flex-end;gap:5px;height:150px;margin-top:14px}.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px;color:var(--mut)}.bars i{display:block;background:var(--act);opacity:.45;border-radius:4px 4px 0 0;min-height:2px}.bars div:last-child i{opacity:1}
-.spark{flex:0 0 66px;height:30px;overflow:visible}svg polyline{fill:none;stroke:var(--act);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.bars{display:flex;align-items:flex-end;gap:5px;height:150px;margin-top:14px}.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px;color:var(--mut)}.bars i{display:block;background:#4b4b52;border-radius:4px 4px 0 0;min-height:2px}.bars div:last-child i{background:var(--fill)}
+.spark{flex:0 0 66px;height:30px;overflow:visible}svg polyline{fill:none;stroke:var(--fill);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-weight:500;color:var(--mut);font-size:14px}td,th{padding:8px 8px 8px 0;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right;padding-right:0}
 .file{display:grid;place-items:center;min-height:54px;border-radius:10px;font-weight:600;font-size:18px;cursor:pointer;text-align:center}.file input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within{outline:3px solid var(--act);outline-offset:2px}.file.sec{font-weight:500;font-size:16px}
 .fld{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
-@media(min-width:420px){.step button{flex-basis:44px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <main id="app"><div class="hero"><div class="w"><h1>Mano treniruotės</h1><p>Kraunama…</p></div></div></main>
@@ -199,12 +196,12 @@ const prevOf=(d,i,n,before,pp)=>{const c=chain(d,i,n,pp).filter(q=>q.t<before);i
 const stag=c=>{let k=0;c.forEach((q,i)=>{if(i)k=q.z>c[i-1].z+.005?0:k+1});return k};
 const pct=(a,b)=>{const p=Math.round((a/b-1)*100);return a>b+.005?`<span class="up">▲ +${p} %</span>`:a<b-.005?`<span class="dn">▼ ${p} %</span>`:'<span class="mut">= tiek pat</span>'};
 const st=(s,n)=>timed(n)?s.r+' s':s.k?f(s.k)+'\u00a0kg\u00a0×\u00a0'+s.r:s.r+' kart.';
-const stl=e=>oks(e).map(s=>st(s,e.n)).join(', ');
+const oneSet=(q,n)=>st(q,n),stl=e=>oks(e).map(s=>st(s,e.n)).join(', ');
 const nextDay=()=>{const l=done().filter(s=>s.p==pid()).pop();return l?(l.day+1)%D().days.length:0};
 
 /* ---- būsena ---- */
 const TABS=[['treniruote','Treniruotė','M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12'],['progresas','Progresas','M4 19l5-6 4 3 7-9M15 7h5v5'],['istorija','Istorija','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'],['planas','Planas','M12 3v12M7 8l5-5 5 5M4 15v5h16v-5'],['gidas','Gidas','M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14']];
-let tab='treniruote',pick=null,openEx=0,editId=null,viewId=null,fresh=false,pdet=null,gseg=0,fq='',ans={},loadedPlate=-1;
+let tab='treniruote',pick=null,openEx=0,editId=null,viewId=null,fresh=false,pdet=null,gseg=0,fq='',ans={};
 const route=()=>{const h=location.hash.slice(1);tab=TABS.some(t=>t[0]==h)?h:'treniruote'};
 const go=t=>{editId=viewId=null;fresh=false;if(location.hash!='#'+t){try{location.hash=t}catch{}}tab=t;render();scrollTo(0,0)};
 addEventListener('hashchange',()=>{const o=tab;route();if(o!=tab){editId=viewId=null;render();scrollTo(0,0)}});
@@ -212,12 +209,17 @@ let later=false;const soft=()=>{if(document.activeElement?.matches('input')||$('
 addEventListener('focusout',()=>setTimeout(()=>{if(later&&!document.activeElement?.matches('input')&&!$('#dlg').open){later=false;render()}},250));
 const toast=m=>{const t=$('#tst');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200)};
 
-const PC=['#e8303f','#ffd02e','#38b86b','#fff','#e8303f','#ffd02e','#38b86b'];
-const bar=(n,tot,nw)=>{const s=d=>Array.from({length:tot},(_,i)=>`<i class="${i<n?'on':''} ${i==nw?'new':''}" style="height:${100-i*(tot>4?8:14)}%;--c:${PC[i%7]};--d:${d*60}px"></i>`).join('');return`<div class="bar" role="img" aria-label="${n} iš ${tot}"><div class="side l" style="height:100%">${s(-1)}</div><div class="grip"></div><div class="side" style="height:100%">${s(1)}</div></div>`};
+let prevF={};
+const ring=(key,fr,size,mid)=>{const n=fr.length,g=n>1?Math.min(14,70/n):1,P=a=>{const q=(a-90)*Math.PI/180;return(50+44*Math.cos(q)).toFixed(2)+' '+(50+44*Math.sin(q)).toFixed(2)},old=prevF[key]||[];prevF[key]=[...fr];
+  const seg=fr.map((v,i)=>{const a=i*360/n+g/2,b=(i+1)*360/n-g/2,d=`M${P(a)}A44 44 0 ${b-a>180?1:0} 1 ${P(b)}`,o=old[i]??0;return`<path class="t" d="${d}"/>`+(v>0?`<path class="f ${v>o?'an':''}" pathLength="1" style="--p:${o};animation-delay:${key=='end'?i*90:0}ms" stroke-dasharray="${Math.min(1,v)} 2" d="${d}"/>`:'')}).join('');
+  return`<div class="ring" style="--s:${size}px;width:${size}px;height:${size}px" role="img" aria-label="Atlikta ${fr.filter(v=>v>=1).length} iš ${n}"><svg viewBox="0 0 100 100" aria-hidden="true">${seg}</svg>${mid??''}</div>`};
+const frac=s=>s.ex.map(e=>e.sets.filter(q=>q.ok).length/e.sets.length),cnt=s=>{const q=frac(s);return`<b>${q.filter(v=>v>=1).length}/${q.length}</b>`};
+const logo=z=>`<div class="ring" style="--s:${z}px;width:${z}px;height:${z}px" aria-hidden="true"><svg viewBox="0 0 100 100"><path style="stroke:var(--fill);stroke-width:15" d="M53.3 12.1A38 38 0 1 1 15.5 34"/><path style="stroke:#fff;stroke-width:15" d="M18.8 28.2A38 38 0 0 1 46.7 12.1"/><circle cx="50" cy="50" r="11" fill="none" stroke="#fff" stroke-width="7"/></svg></div>`;
+const streak=()=>{const W=new Set(done().map(s=>monday(s.start)));let n=0,d=new Date(monday(Date.now()));if(!W.has(d.getTime()))d.setDate(d.getDate()-7);while(W.has(d.getTime())){n++;d.setDate(d.getDate()-7)}return n};
 
 function home(){const d=pick??nextDay(),D0=D().days[d].x,ds=done(),l=ds[ds.length-1],wk=ds.filter(s=>monday(s.start)==monday(Date.now())).length,a=active();
   const h=l?(Date.now()-(l.end||l.start))/36e5:99;
-  return`<div class="hero"><div class="w"><div class="row sp"><span>Šią savaitę</span><b>${wk} iš ${D().days.length}</b></div>${bar(Math.min(wk,D().days.length),D().days.length)}
+  return`<div class="hero"><div class="w"><div class="row wk">${ring('wk',D().days.map((_,i)=>i<wk?1:0),112,`<b>${wk}/${D().days.length}</b>`)}<div><div class="big">Šią savaitę</div><p>${wk>=D().days.length?'Savaitės planas įvykdytas!':wk?'Liko '+pl(D().days.length-wk,'treniruotė','treniruotės','treniruočių'):'Pradėk nuo pirmos'}</p>${streak()>1?`<p style="color:#fff">${pl(streak(),'savaitė','savaitės','savaičių')} iš eilės</p>`:''}</div></div>
   ${a?`<h1>${esc(SD(a).t)}</h1><p>Pradėta ${full(a.start)} ir dar nebaigta.</p><button class="pri" data-a="resume">Tęsti treniruotę</button><button class="sec" style="width:100%;margin-top:10px" data-a="del" data-id="${esc(a.id)}">Atšaukti šią treniruotę</button>`
   :`<h1>${esc(D().days[d].t)}</h1><p>${D().days[d].sub?esc(D().days[d].sub)+', ':''}${pl(D0.length,'pratimas','pratimai','pratimų')}, ${pl(D0.reduce((q,x)=>q+nSets(x),0),'darbinė serija','darbinės serijos','darbinių serijų')}</p><button class="pri" data-a="start" data-d="${d}" ${loaded?'':'disabled'}>${loaded?'Pradėti treniruotę':'Kraunama…'}</button>`}</div></div>
   <div class="w">${a?'':`<div class="seg" style="grid-template-columns:repeat(${Math.min(D().days.length,D().days.length==4?2:3)},minmax(0,1fr))" aria-label="Pasirink treniruotę">${D().days.map((q,i)=>`<button data-a="pick" data-d="${i}" aria-pressed="${i==d}">${esc(q.s)}</button>`).join('')}</div>`}
@@ -227,8 +229,8 @@ function home(){const d=pick??nextDay(),D0=D().days[d].x,ds=done(),l=ds[ds.lengt
 const vid=(n,long)=>/^https:\/\//.test(ex(n).v)?`<a class="btn" href="${esc(ex(n).v)}" target="_blank" rel="noopener" aria-label="Video: ${esc(lt(n))}">${long?'Žiūrėti video':'Video'}</a>`:'';
 
 const full1=(s,i)=>s.ex[i].sets.every(q=>q.ok);
-function work(s,edit){const X=SX(s),n=s.ex.filter((_,i)=>full1(s,i)).length,nw=loadedPlate;loadedPlate=-1;
-  return`<div class="hero top"><div class="w"><div class="row sp"><h1>${esc(SD(s).t)}</h1><button class="sec" data-a="finish">${edit?'Išsaugoti':'Baigti'}</button></div>${bar(n,X.length,nw)}</div></div><div class="w">
+function work(s,edit){const X=SX(s),n=s.ex.filter((_,i)=>full1(s,i)).length;
+  return`<div class="hero top"><div class="w"><div class="row">${ring('w'+(s.id||cur()),frac(s),74,cnt(s))}<h1 style="flex:1">${esc(SD(s).t)}</h1><button class="sec" data-a="finish">${edit?'Išsaugoti':'Baigti'}</button></div></div></div><div class="w">
   ${edit?`<p style="margin-top:16px"><label>Treniruotės data<input class="fld" type="date" id="sdate" value="${iso(s.start)}" max="${iso(Date.now())}"></label></p>`:''}
   ${s.ex.map((e,i)=>exCard(s,e,i,X[i])).join('')}
   <button class="pri" style="margin-top:22px" data-a="finish">${edit?'Išsaugoti pakeitimus':'Baigti treniruotę'}</button><p class="mut sm sync" style="margin-top:14px">${syncT()}</p></div>`}
@@ -239,20 +241,27 @@ function exCard(s,e,i,x){const o=openEx==i,dn=full1(s,i),n=e.n;
   if(!o)return`<section class="ex" id="ex${i}">${head}</section>`;
   const p=prevOf(s.day,i,n,s.start,s.p),T=timed(n),hi=rng(n)[1],ps=oks(p?.e),top=p&&!T&&(isBO(x)?ps[0]?.r>=hi:ps.length>=nSets(x)&&ps.every(q=>q.r>=hi)),w=e.sets[0].k||ph(s,i,0).k;
   const hint=!p?`Pirmas kartas. Rinkis tokį svorį, kad pabaigoje dar liktų ${esc((x.rir||'1-2').replace('-','–'))} pakartojimai rezerve.`:T?`Praeitą kartą: ${stl(p.e)}.`:top?`<b>Didink svorį.</b> Praeitą kartą pasiekei viršutinę ribą: ${stl(p.e)}.`:`Praeitą kartą: ${stl(p.e)}. Tikslas: bent vienu pakartojimu daugiau.`;
-  return`<section class="ex open" id="ex${i}">${head}<div class="goal"><div>${isBO(x)?'1 + back-off':nSets(x)}<small>${isBO(x)||nSets(x)>1?'serijos':'serija'}</small></div><div>${goal(n,x,0)}<small>${T?'trukmė':'pakartojimai'}</small></div>${x.rir?`<div>${esc(x.rir.replace('-','–'))}<small>RIR (rezerve)</small></div>`:''}</div>
+  return`<section class="ex open" id="ex${i}">${head}<div class="goal">${isBO(x)?`<button data-a="info" data-k="bo">1 + back-off<small>serijos<u>?</u></small></button>`:`<div>${nSets(x)}<small>${nSets(x)>1?'serijos':'serija'}</small></div>`}<div>${goal(n,x,0)}<small>${T?'trukmė':'pakartojimai'}</small></div>${x.rir?`<button data-a="info" data-k="rir">${esc(x.rir.replace('-','–'))}<small>RIR<u>?</u></small></button>`:''}</div>
   <div class="row wrap">${vid(n,1)}${x.alt.length>1?`<button class="sec" data-a="swap" data-i="${i}">Keisti pratimą</button>`:''}</div>
   <p style="margin:12px 0 4px">${hint}</p>
   ${core(x)?'':`<details><summary>Apšilimo serijos</summary><p class="sm">1. ${w?`<b>${f(r25(w*.5))} kg</b>`:'50 % darbinio svorio'}, 7–10 pakartojimų, poilsis 30–60 sek.<br>2. ${w?`<b>${f(r25(w*.75))} kg</b>`:'70–80 % darbinio svorio'}, 4–6 pakartojimai, poilsis 1–2 min.<br>Apšilimas neturi išvarginti.</p></details>`}
   ${e.sets.map((q,j)=>{const g=ph(s,i,j),lab=isBO(x)&&j==1?'Back-off serija, 10–15 % lengviau':e.sets.length>1?(j+1)+' serija':'Darbinė serija';const st=(k,lb,v,pv)=>`<div class="step"><button data-a="dec" data-k="${k}" data-i="${i}" data-j="${j}" aria-label="Mažiau, ${lb}">−</button><label><input id="${k}${i}-${j}" inputmode="decimal" autocomplete="off" value="${f(v)}" placeholder="${pv==null?'–':f(pv)}" data-k="${k}" data-i="${i}" data-j="${j}">${lb}</label><button data-a="inc" data-k="${k}" data-i="${i}" data-j="${j}" aria-label="Daugiau, ${lb}">+</button></div>`;
-    return`<div class="set"><div class="sm"><b>${lab}</b> <span class="mut">${goal(n,x,j)}${T?'':' kart.'}</span></div><div class="row">${T?'':st('k','kg',q.k,g.k)}${st('r',T?'sekundės':'kart.',q.r,g.r)}<button class="chk" data-a="tick" data-i="${i}" data-j="${j}" aria-pressed="${!!q.ok}" aria-label="Serija atlikta">✓</button></div></div>`}).join('')}
-  ${p?'<p class="mut sm" style="margin:12px 0 0">Pilki skaičiai yra iš praeito karto. Jei padarei tiek pat, tiesiog spausk ✓.</p>':''}</section>`}
+    if(q.ok)return`<div class="set"><button class="chk ok" data-a="tick" data-i="${i}" data-j="${j}" aria-pressed="true" aria-label="${isBO(x)&&j==1?'Back-off':j+1+' serija'} atlikta, paspausk taisyti"><span class="mut sm">${isBO(x)&&j==1?'Back-off':e.sets.length>1?j+1+' serija':'Serija'}</span><b class="num">${oneSet(q,n)}</b><i>✓</i></button></div>`;
+    return`<div class="set"><div class="sm" style="margin-bottom:6px"><b>${lab}</b> <span class="mut">${goal(n,x,j)}${T?'':' kart.'}</span></div><div class="row">${T?'':st('k','kg',q.k,g.k)}${st('r',T?'sekundės':'kart.',q.r,g.r)}</div><button class="chk" data-a="tick" data-i="${i}" data-j="${j}" aria-pressed="false">✓ Serija atlikta</button></div>`}).join('')}
+  ${p?'<p class="mut sm" style="margin:12px 0 0">Pilki skaičiai yra iš praeito karto. Jei padarei tiek pat, tiesiog spausk „Serija atlikta“.</p>':''}</section>`}
 
-function detail(s){const X=SX(s),pv=done().filter(q=>q.day==s.day&&q.start<s.start).pop(),ups=s.ex.filter((e,i)=>{const p=chain(s.day,i,e.n,s.p).filter(q=>q.t<s.start).pop();return p&&!core(X[i])&&rm(e)>p.z+.005}).length;
-  return`<div class="hero"><div class="w"><div class="row sp"><span>${fresh?'Treniruotė baigta':full(s.start)}</span><button class="sec" data-a="back">${fresh?'Gerai':'Atgal'}</button></div>${bar(s.ex.filter((_,i)=>full1(s,i)).length,X.length)}<h1>${esc(SD(s).t)}</h1><p>Pakelta iš viso ${big(ton(s))} kg${pv?`. Geresnis rezultatas: ${pl(ups,'pratimas','pratimai','pratimų')}`:''}</p></div></div><div class="w">
-  ${s.ex.map((e,i)=>{const p=chain(s.day,i,e.n,s.p).filter(q=>q.t<s.start).pop();return`<div class="li"><span class="let">${esc(X[i].b)}</span><div><b>${esc(lt(e.n))}</b><span class="num ${oks(e).length?'':'mut'}">${oks(e).length?stl(e):'Praleista'}</span></div>${oks(e).length&&!core(X[i])?`<div style="flex:none">${p?pct(rm(e),p.z):'<span class="mut sm">pirmas įrašas</span>'}</div>`:''}</div>`}).join('')}
+const HV=[[250,'pianinas','pianinai','pianinų'],[600,'karvė','karvės','karvių'],[1500,'automobilis','automobiliai','automobilių'],[5000,'dramblys','drambliai','dramblių'],[12000,'autobusas','autobusai','autobusų']];
+const like=t=>{const h=HV.filter(q=>t>=q[0]*.9).pop();if(!h)return'';const n=Math.max(1,Math.round(t/h[0]));return`Tai maždaug kaip ${n==1?h[1]:pl(n,...h.slice(1))}.`};
+function detail(s){const X=SX(s),R=s.ex.map((e,i)=>{const c=chain(s.day,i,e.n,s.p).filter(q=>q.t<s.start),z=rm(e),has=oks(e).length&&!core(X[i]);return{e,x:X[i],p:c[c.length-1],z,has,up:has&&c.length&&z>c[c.length-1].z+.005,rec:has&&c.length&&z>Math.max(...c.map(q=>q.z))+.005}});
+  const ups=R.filter(q=>q.up).length,recs=R.filter(q=>q.rec).length,cmp=R.some(q=>q.has&&q.p),sets=s.ex.reduce((a,e)=>a+oks(e).length,0),T=Math.round((s.end-s.start)/6e4),t=ton(s),al=frac(s).every(v=>v>=1);
+  const h=!fresh?esc(SD(s).t):recs?`Šaunu! ${pl(recs,'naujas rekordas','nauji rekordai','naujų rekordų')}`:ups?`Šaunu! ${pl(ups,'pratimas geriau','pratimai geriau','pratimų geriau')}`:!cmp?'Šaunu! Pradžia padaryta':al?'Šaunu! Viskas padaryta':'Šaunu, kad atėjai!';
+  return`<div class="hero" style="overflow:hidden;position:relative">${fresh&&(recs||al)?`<div class="conf" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37+11)%100}%;--x:${(i*53)%80-40}px;--r:${(i*97)%720}deg;animation-delay:${(i*61)%700}ms;background:${['#e0182d','#fff','#6b6b73'][i%3]}"></i>`).join('')}</div>`:''}<div class="w"><div class="row sp"><span class="mut">${fresh?esc(SD(s).t):full(s.start)}</span><button class="sec" data-a="back">${fresh?'Gerai':'Atgal'}</button></div>
+  <div style="display:grid;place-items:center;margin:${fresh?'6px 0 18px':'0 0 14px'}">${ring(fresh?'end':'v'+s.id,frac(s),fresh?170:120,cnt(s))}</div><h1 style="${fresh?'text-align:center':''}">${h}</h1>${fresh&&like(t)?`<p style="text-align:center">Pakėlei ${big(t)} kg. ${like(t)}</p>`:''}
+  <div class="stats"><div><b>${big(t)}</b>kg iš viso</div><div><b>${sets}</b>${pl(sets,'serija','serijos','serijų').replace(/^\d+ /,'')}</div>${T>0&&T<300?`<div><b>${T}</b>min.</div>`:''}</div></div></div><div class="w">
+  ${R.map(({e,x,p,z,has,rec})=>`<div class="li"><span class="let ${rec?'on':''}">${rec?'★':esc(x.b)}</span><div><b>${esc(lt(e.n))}</b><span class="num ${oks(e).length?'':'mut'}">${oks(e).length?stl(e):'Praleista'}</span>${rec?'<span class="sm" style="color:var(--act);font-weight:600">Naujas rekordas</span>':''}</div>${has?`<div style="flex:none">${p?pct(z,p.z):'<span class="mut sm">pirmas įrašas</span>'}</div>`:''}</div>`).join('')}
   <div class="row" style="margin-top:20px"><button class="sec" data-a="edit" data-id="${esc(s.id)}">Taisyti</button><button class="sec dn" data-a="del" data-id="${esc(s.id)}">Ištrinti</button></div></div>`}
 
-function prog(){const ds=done();if(!ds.length)return`<div class="hero"><div class="w"><h1>Progresas</h1><p>Po pirmos treniruotės čia matysi, kiek pakeli, o nuo antro karto – kiek pagerėjai.</p>${bar(0,D().days.length)}<button class="pri" data-a="tab" data-t="treniruote">Į treniruotę</button></div></div>`;
+function prog(){const ds=done();if(!ds.length)return`<div class="hero"><div class="w"><h1>Progresas</h1><p>Po pirmos treniruotės čia matysi, kiek pakeli, o nuo antro karto – kiek pagerėjai.</p><div style="margin-top:18px">${ring('p0',D().days.map(()=>0),112,`<b>0/${D().days.length}</b>`)}</div><button class="pri" data-a="tab" data-t="treniruote">Į treniruotę</button></div></div>`;
   const L=[],seen=[];D().days.forEach((d,di)=>d.x.forEach((x,i)=>{if(core(x))return;const n=nameOf(di,i),c=chain(di,i,n);L.push({di,i,n,x,c,s:stag(c)})}));
   const cm=L.filter(q=>q.c.length>1),avg=cm.length?cm.reduce((a,q)=>a+q.c[q.c.length-1].z/q.c[0].z,0)/cm.length:0,bad=L.filter(q=>q.s>=3);
   const m0=monday(Date.now()),wk=[];for(let i=11;i>=0;i--){const d=new Date(m0);d.setDate(d.getDate()-7*i);const t=d.getTime();wk.push([t,ds.filter(s=>monday(s.start)==t).reduce((a,s)=>a+ton(s),0)])}
@@ -268,7 +277,7 @@ function hist(){const ds=done().reverse();let m='';return`<div class="hero"><div
   ${ds.length?'<button class="sec" style="margin-top:22px" data-a="copy">Kopijuoti viską į Excel</button>':''}<p class="mut sm sync" style="margin-top:16px">${syncT()}</p></div>`}
 
 const acc=(t,b)=>`<details><summary>${esc(t)}</summary><div class="txt">${esc(b)}</div></details>`;
-const OWN=[['Kaip žymėti serijas','Atidaryk pratimą, įrašyk svorį bei pakartojimus ir spausk ✓. Pilki skaičiai yra iš praeito karto: jei padarei tiek pat, užtenka spausti ✓.'],['Kas yra RIR','RIR rodo, kiek pakartojimų dar būtum galėjęs padaryti. 2 RIR reiškia, kad liko maždaug du pakartojimai.'],['Kas yra back-off serija','Po pagrindinės serijos svoris sumažinamas 10–15 % ir atliekama dar viena serija su daugiau pakartojimų.'],['Kaip skaičiuojamas progresas','Iš svorio ir pakartojimų apskaičiuojama, kiek maždaug pakeltum vieną kartą. Todėl daugiau pakartojimų su tuo pačiu svoriu irgi yra progresas.']];
+const OWN=[['Kaip žymėti serijas','Atidaryk pratimą, įrašyk svorį bei pakartojimus ir spausk „Serija atlikta“. Pilki skaičiai yra iš praeito karto: jei padarei tiek pat, jų keisti nereikia. Suklydus paspausk atliktą seriją ir pataisyk.'],['Kas yra RIR','RIR rodo, kiek pakartojimų dar būtum galėjęs padaryti. 2 RIR reiškia, kad liko maždaug du pakartojimai.'],['Kas yra back-off serija','Po pagrindinės serijos svoris sumažinamas 10–15 % ir atliekama dar viena serija su daugiau pakartojimų.'],['Kaip skaičiuojamas progresas','Iš svorio ir pakartojimų apskaičiuojama, kiek maždaug pakeltum vieną kartą. Todėl daugiau pakartojimų su tuo pačiu svoriu irgi yra progresas.']];
 const faqL=()=>{const q=fq.toLowerCase().trim(),r=D().faq.filter(a=>!q||a.join(' ').toLowerCase().includes(q));return r.map(a=>acc(...a)).join('')||'<p class="mut" style="margin-top:14px">Nieko neradau. Pabandyk kitą žodį.</p>'};
 function gid(){const p=D(),S=[['Pagrindai',1],['Klausimai',p.faq.length],['Papildai',p.supp.length]].map((q,i)=>[...q,i]).filter(q=>q[1]);if(!S.some(q=>q[2]==gseg))gseg=0;
   return`<div class="hero"><div class="w"><h1>Gidas</h1><p>${p.guide.length?'Paaiškinimai iš tavo plano failo.':'Trumpai apie tai, kaip viskas veikia.'}</p></div></div><div class="w">${S.length>1?`<div class="seg" style="grid-template-columns:repeat(${S.length},minmax(0,1fr))">${S.map(([n,,i])=>`<button data-a="gseg" data-d="${i}" aria-pressed="${i==gseg}">${n}</button>`).join('')}</div>`:''}
@@ -277,8 +286,8 @@ function gid(){const p=D(),S=[['Pagrindai',1],['Klausimai',p.faq.length],['Papil
   :`${p.warn?`<div class="note"><p>${esc(p.warn)}</p></div>`:''}${p.supp.map(g=>`<h2>${esc(g.t)}</h2>${g.x.map(x=>`<details><summary><span>${esc(x[0])}<span class="mut sm" style="display:block;font-weight:400">${esc([x[1],x[2].charAt(0).toLowerCase()+x[2].slice(1)].filter(Boolean).join(', '))}</span></span></summary><div class="txt">${esc(x[3])}${x[4]?'\n'+esc(x[4]):''}</div></details>`).join('')}${g.note?`<p class="mut sm" style="margin-top:10px;white-space:pre-line">${esc(g.note)}</p>`:''}`).join('')}`}</div>`}
 const up=(c,t)=>`<label class="file ${c}">${t}<input type="file" data-f="xls" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>`,rs=`<label class="file sec">Atkurti iš kopijos<input type="file" data-f="bk" accept=".json,application/json"></label>`,ex0=`<a class="btn" href="pavyzdys.xlsx" download style="width:100%;justify-content:center">Atsisiųsti pavyzdinį Excel</a>`;
 function planV(){
-  if(pend){const n=pend.days.reduce((a,d)=>a+d.x.length,0),c=n%10==1&&n%100!=11;return`<div class="hero"><div class="w">${bar(Math.min(7,pend.days.length),Math.min(7,pend.days.length))}<h1>Planas perskaitytas</h1><p>${pl(pend.days.length,'treniruotė','treniruotės','treniruočių')}, ${pl(n,'pratimas','pratimai','pratimų')}. Peržiūrėk, ar viskas teisinga.</p><button class="pri" data-a="usePlan">Naudoti šį planą</button><button class="sec" style="width:100%;margin-top:10px" data-a="nopend">Atšaukti</button></div></div><div class="w">${pend.days.map(d=>`<h2>${esc(d.t)}</h2>${d.x.map(x=>`<div class="li"><span class="let">${esc(x.b)}</span><div><b>${esc(lt(x.n))}</b><span class="mut sm">${isBO(x)?'1 + back-off':pl(nSets(x),'serija','serijos','serijų')}, ${esc(pend.ex[x.n].r)}${/min|sek/i.test(pend.ex[x.n].r)?'':' kart.'}${pend.ex[x.n].v?', yra video':''}</span></div></div>`).join('')}`).join('')}</div>`}
-  if(!D()){const ph=/iPhone|iPad|Android/.test(navigator.userAgent)&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone;return`<div class="hero"><div class="w">${bar(2,5)}<h1>Tavo treniruotės telefone</h1><p>Įkelk savo planą iš Excel. Programėlė sudės treniruotes, o tu žymėsi svorius ir matysi progresą.</p>${up('pri','Įkelti Excel planą')}</div></div><div class="w">
+  if(pend){const n=pend.days.reduce((a,d)=>a+d.x.length,0),c=n%10==1&&n%100!=11;return`<div class="hero"><div class="w"><div style="margin-bottom:16px">${ring('pend',pend.days.map(()=>1),96,`<b>${pend.days.length}</b>`)}</div><h1>Planas perskaitytas</h1><p>${pl(pend.days.length,'treniruotė','treniruotės','treniruočių')}, ${pl(n,'pratimas','pratimai','pratimų')}. Peržiūrėk, ar viskas teisinga.</p><button class="pri" data-a="usePlan">Naudoti šį planą</button><button class="sec" style="width:100%;margin-top:10px" data-a="nopend">Atšaukti</button></div></div><div class="w">${pend.days.map(d=>`<h2>${esc(d.t)}</h2>${d.x.map(x=>`<div class="li"><span class="let">${esc(x.b)}</span><div><b>${esc(lt(x.n))}</b><span class="mut sm">${isBO(x)?'1 + back-off':pl(nSets(x),'serija','serijos','serijų')}, ${esc(pend.ex[x.n].r)}${/min|sek/i.test(pend.ex[x.n].r)?'':' kart.'}${pend.ex[x.n].v?', yra video':''}</span></div></div>`).join('')}`).join('')}</div>`}
+  if(!D()){const ph=/iPhone|iPad|Android/.test(navigator.userAgent)&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone;return`<div class="hero"><div class="w"><div style="margin:8px 0 20px">${logo(128)}</div><h1>Tavo treniruotės telefone</h1><p>Įkelk savo planą iš Excel. Programėlė sudės treniruotes, o tu žymėsi svorius ir matysi progresą.</p>${up('pri','Įkelti Excel planą')}</div></div><div class="w">
    ${ph?`<div class="note"><p><b>Pirma įsidėk programėlę į telefoną</b>, tik tada kelk planą.</p><p>${/Android/.test(navigator.userAgent)?'Naršyklės meniu ⋮ pasirink „Pridėti prie pagrindinio ekrano“.':'Naršyklėje Safari spausk „Bendrinti“, tada „Į pradžios ekraną“.'} Atidaryk ją iš naujos piktogramos.</p></div>`:''}
    <h2>Neturi tinkamo failo?</h2><p>Atsisiųsk pavyzdį ir surašyk savo pratimus.</p>${ex0}${gd.on?`<div class="note"><p>Prie Google Drive prisijungta${gd.email?': '+esc(gd.email):''}. Įkėlus planą, jis bus išsaugotas ir ten.</p></div>`:''}<h2>Jau naudojaisi anksčiau?</h2>${GID&&!gd.on?`<button class="sec" style="width:100%;min-height:54px;margin-bottom:10px" data-a="gon">Atkurti iš Google Drive</button>`:''}${rs}<p class="mut sm" style="margin-top:22px">Planas ir įrašai lieka tavo įrenginyje${GID?' ir, jei prisijungsi, tavo Google Drive':''}. Programėlės autorius jų nemato.</p></div>`}
   const b=ls.get('tr-bk',0);return`<div class="hero"><div class="w"><h1>Planas ir duomenys</h1><p>${esc(D().name||'Tavo planas')}, įkeltas ${full(D().at)}</p></div></div><div class="w">${gcard()}<h2>Atsarginė kopija faile</h2><p>${gd.on?'Papildoma kopija, jei jos norėtum.':'Įrašai yra tik šiame telefone. Išsaugok kopiją, pavyzdžiui, savo Google Drive.'} ${b?'Paskutinė kopija: '+full(b)+'.':'Kopijos dar nėra.'}</p><button class="${GID?'sec':'pri'}" style="width:100%;font-size:${GID?16:18}px" data-a="backup">Išsaugoti kopiją</button><div style="height:10px"></div>${rs}
@@ -296,14 +305,16 @@ let end=ls.get('tr-rest',0),mins=ls.get('tr-min',3),beeped=end<Date.now(),ac,fro
 const setRest=()=>{end=from+mins*6e4;beeped=end<Date.now();ls.set('tr-rest',end);ls.set('tr-from',from);ls.set('tr-min',mins);drawT(true)};
 const stopRest=()=>{end=0;ls.set('tr-rest',0);drawT()};
 function drawT(full){const b=$('#tm'),l=Math.ceil((end-Date.now())/1e3),on=end&&l>-60;b.hidden=!on;document.body.classList.toggle('rest',!!on);if(!on)return;
-  if(full||!b.firstChild)b.innerHTML=`<div class="w row"><span class="big num" id="tt"></span><span style="flex:1" id="tl"></span>${[2,3,4].map(m=>`<button data-a="mins" data-m="${m}" aria-pressed="${m==mins}" style="${m==mins?'background:var(--bg);color:var(--ink);font-weight:600':''}">${m} min</button>`).join('')}<button data-a="norest" aria-label="Baigti poilsį">✕</button></div>`;
-  $('#tt').textContent=l>0?Math.floor(l/60)+':'+String(l%60).padStart(2,'0'):'0:00';$('#tl').textContent=l>0?'':'Pirmyn!';b.classList.toggle('end',l<=0);
+  if(full||!b.firstChild)b.innerHTML=`<i id="tp"></i><div class="w row"><span class="big num" id="tt"></span><span style="flex:1" id="tl"></span>${[2,3,4].map(m=>`<button data-a="mins" data-m="${m}" aria-pressed="${m==mins}" style="${m==mins?'background:#fff;color:#0b0b0c;font-weight:600':''}">${m} min</button>`).join('')}<button data-a="norest" aria-label="Baigti poilsį">✕</button></div>`;
+  $('#tt').textContent=l>0?Math.floor(l/60)+':'+String(l%60).padStart(2,'0'):'0:00';$('#tl').textContent=l>0?'':'Pirmyn!';b.classList.toggle('end',l<=0);$('#tp').style.transform='scaleX('+Math.max(0,Math.min(1,(end-Date.now())/(mins*6e4)))+')';
   if(l<=0&&!beeped){beeped=true;try{navigator.vibrate?.([200,100,200])}catch{}try{[0,.25].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.15)})}catch{}}}
 setInterval(()=>drawT(),500);
 
 /* ---- veiksmai ---- */
 const ask=(h,b,y,fn)=>{const d=$('#dlg');d.innerHTML=`<h3>${h}</h3><p style="margin:10px 0 16px">${b}</p><button class="pri" id="yes">${y}</button><button class="sec" style="width:100%;margin-top:10px" data-a="close">Ne, grįžti</button>`;$('#yes').onclick=()=>{d.close();fn()};d.showModal()};
+const INFO={rir:['Kas yra RIR?','Kiek pakartojimų dar galėtum padaryti, kai baigi seriją.',[['0','daugiau nė vieno'],['1','dar vieną'],['2','dar du'],['3','dar tris']],'Jei parašyta 1–2, sustok, kai jauti, kad gražiai padarytum dar vieną ar du.'],bo:['Kas yra back-off?','Antra, lengvesnė serija po pagrindinės.',[['1','Padaryk pagrindinę seriją'],['2','Pailsėk 2–4 min.'],['3','Sumažink svorį 10–15 %'],['4','Padaryk daugiau pakartojimų']],'Svorį antrai serijai programėlė pasiūlys pati.']};
 const A={
+ info:b=>{const[h,p,l,e]=INFO[b.dataset.k],d=$('#dlg');d.innerHTML=`<h3>${h}</h3><p style="margin:10px 0">${p}</p>${l.map(([a,t])=>`<div class="li" style="padding:8px 0"><span class="let">${a}</span><div>${t}</div></div>`).join('')}<p style="margin:14px 0 16px">${e}</p><button class="pri" data-a="close">Supratau</button>`;d.showModal()},
  gon:()=>login(),gnow:()=>tok()?gsync(true):login(),goff:()=>ask('Atsijungti nuo Google Drive?','Įrašai liks telefone ir jau išsaugotas failas liks tavo Drive, bet nauji įrašai ten nebekeliaus.','Atsijungti',()=>{ls.set('tr-tok',null);gd={};ls.set('tr-gd',gd);render()}),
  usePlan,backup,nopend:()=>{pend=null;render()},
  tab:b=>{training=false;pend=null;go(b.dataset.t)},
@@ -316,10 +327,10 @@ const A={
   if(q.ok)q.ok=false;else{const g=ph({id,...s},i,j);q.r??=g.r;if(!timed(e.n))q.k??=g.k;
    if(q.k==null&&!light(e.n,x)){toast('Įrašyk svorį. Jei be svorio, rašyk 0.');$('#k'+i+'-'+j).focus();return}
    if(!q.r){toast(timed(e.n)?'Įrašyk, kiek sekundžių išlaikei.':'Įrašyk, kiek pakartojimų padarei.');$('#r'+i+'-'+j).focus();q.r=null;return}
-   q.ok=true;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+   q.ok=true;try{navigator.vibrate?.(25)}catch{}try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
    const fin=full1(s,i),left=s.ex.findIndex((_,y)=>!full1(s,y));
    if(!editId&&left>=0){from=Date.now();setRest()}else if(!editId)stopRest();
-   if(fin){loadedPlate=s.ex.filter((_,y)=>full1(s,y)).length-1;const nx=s.ex.findIndex((_,y)=>y>i&&!full1(s,y));if(!editId){openEx=nx>=0?nx:left;if(openEx>=0)center(openEx)}}}
+   if(fin){const nx=s.ex.findIndex((_,y)=>y>i&&!full1(s,y));if(!editId){openEx=nx>=0?nx:left;if(openEx>=0)center(openEx)}}}
   save(id);render()},
  finish:()=>{const id=cur(),s=docs[id];s.ex.forEach(e=>e.sets.forEach(q=>{if(q.r&&(q.k!=null||timed(e.n)))q.ok=true}));
   if(!s.ex.some(e=>oks(e).length)){toast('Dar nepažymėta nė viena serija.');return}
@@ -344,7 +355,7 @@ function bump(b,d){const{k,i,j}=b.dataset,id=cur(),s=docs[id],e=s.ex[i],q=e.sets
 addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a]?.(b)});
 $('#dlg').addEventListener('close',()=>{if(later){later=false;render()}});
 addEventListener('input',e=>{const t=e.target;if(t.type=='file')return;if(t.id=='fq'){fq=t.value;$('#faq').innerHTML=faqL();return}
-  if(t.dataset.k&&t.dataset.j){const id=cur(),q=docs[id]?.ex[t.dataset.i].sets[t.dataset.j];if(!q)return;const v=pn(t.value);q[t.dataset.k]=t.dataset.k=='r'&&v!=null?Math.round(v):v;if(t.dataset.k=='r'&&!v&&q.ok){q.ok=false;t.closest('.set').querySelector('.chk').setAttribute('aria-pressed','false')}save(id)}});
+  if(t.dataset.k&&t.dataset.j){const id=cur(),q=docs[id]?.ex[t.dataset.i].sets[t.dataset.j];if(!q)return;const v=pn(t.value);q[t.dataset.k]=t.dataset.k=='r'&&v!=null?Math.round(v):v;if(t.dataset.k=='r'&&!v&&q.ok){q.ok=false;}save(id)}});
 addEventListener('change',e=>{if(e.target.type=='file'){const f=e.target.files[0],k=e.target.dataset.f;e.target.value='';if(f)k=='xls'?readPlan(f):readBackup(f);return}if(e.target.id=='sdate'&&e.target.value&&editId){const s=docs[editId],[y,m,d]=e.target.value.split('-').map(Number),n=new Date(s.start);n.setFullYear(y,m-1,d);const df=n-s.start;s.start+=df;if(s.end)s.end+=df;save(editId)}});
 addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.step input'))e.target.blur()});
 const back=oauthBack();if(!back)route();render();drawT(true);if(gd.on)setTimeout(()=>gsync(back&&!viewId),300);
