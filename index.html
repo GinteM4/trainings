@@ -101,10 +101,42 @@ const goal=(n,x,i)=>{if(timed(n))return ex(n).r.replace('-','–');const[a,b]=rn
 /* ---- duomenys: viskas lieka šiame įrenginyje ---- */
 let docs=ls.get('tr-docs',{}),pend=null;const loaded=true;
 const pid=()=>docs.cfg?.plan,D=()=>docs[pid()],SD=s=>docs[s.p].days[s.day],SX=s=>SD(s).x;
-let failed=false;const save=()=>{try{localStorage.setItem('tr-docs',JSON.stringify(docs));failed=false}catch{failed=true;toast('Nepavyko išsaugoti. Patikrink, ar neįjungtas privatus naršymas.')}sync()};
-const syncT=()=>failed?'Neišsaugota: naršyklė neleidžia saugoti duomenų.':'Įrašai saugomi šiame telefone.';
+let failed=false;const save=(id,now)=>{if(id&&docs[id])docs[id].u=Date.now();gset({chg:Date.now()});store();if(!now)glater(15000)};
+const store=()=>{try{localStorage.setItem('tr-docs',JSON.stringify(docs));failed=false}catch{failed=true;toast('Nepavyko išsaugoti. Patikrink, ar neįjungtas privatus naršymas.')}sync()};
+const syncT=()=>failed?'Neišsaugota: naršyklė neleidžia saugoti duomenų.':!gd.on?'Įrašai saugomi šiame telefone.':gbusy?'Saugoma Google Drive…':gd.login?'Išsaugota telefone. Prie Google Drive reikia prisijungti iš naujo.':gdirty()?'Išsaugota telefone. Į Google Drive išsaugosiu netrukus arba po treniruotės.':'Išsaugota telefone ir Google Drive.';
 const sync=()=>document.querySelectorAll('.sync').forEach(e=>e.textContent=syncT());
 addEventListener('storage',e=>{if(e.key=='tr-docs'){docs=ls.get('tr-docs',{});soft()}});
+
+/* ---- Google Drive (tik šios programėlės sukurtas failas) ---- */
+const GID='922658588242-cqi7h1cn6hlkj02c5hd2d20upuitvc20.apps.googleusercontent.com',GS='https://www.googleapis.com/auth/drive.file',GF='treniruotes-duomenys.json';
+let gd=ls.get('tr-gd',{}),gbusy=false,gtm;const gset=o=>{gd={...gd,...o};ls.set('tr-gd',gd)};
+const tok=()=>{const t=ls.get('tr-tok',null);return t&&t.x>Date.now()+6e4?t.t:null},U=v=>v?.u||v?.end||v?.start||v?.at||0,gdirty=()=>gd.on&&(gd.chg||1)>(gd.last||0);
+const redir=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+function login(silent){const s=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('tr-oauth',{s,silent:!!silent,view:viewId,fresh,tab});
+  const q=new URLSearchParams({client_id:GID,redirect_uri:redir(),response_type:'token',scope:GS,state:s});if(silent)q.set('prompt','none');if(gd.email)q.set('login_hint',gd.email);location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+q)}
+function oauthBack(){const h=new URLSearchParams(location.hash.slice(1)),s=h.get('state');if(!s||!(h.get('access_token')||h.get('error')))return;
+  const o=ls.get('tr-oauth',null);try{history.replaceState(null,'',location.pathname)}catch{}ls.set('tr-oauth',null);if(!o||o.s!=s)return;
+  if(h.get('access_token')&&(h.get('scope')||'').split(' ').includes(GS)){ls.set('tr-tok',{t:h.get('access_token'),x:Date.now()+(+h.get('expires_in')||3600)*1e3});gset({on:true,login:false})}
+  else{if(gd.on)gset({login:true});if(!o.silent)setTimeout(()=>toast(h.get('error')?'Prisijungti prie Google nepavyko. Pabandyk dar kartą.':'Prisijungiant reikia pažymėti leidimą prie Google Drive.'),300)}
+  if(o.view&&docs[o.view]){viewId=o.view;fresh=o.fresh}else if(!o.silent&&D())tab='planas';return true}
+async function api(u,o={}){const r=await fetch('https://www.googleapis.com/'+u,{...o,headers:{Authorization:'Bearer '+tok(),...o.headers},signal:AbortSignal.timeout(20000)});if(!r.ok){const e=new Error('drive '+r.status);e.s=r.status;throw e}return r}
+async function gsync(say){if(!GID||!gd.on||gbusy)return;if(!tok()){sync();return}gbusy=true;clearTimeout(gtm);sync();const t0=Date.now();let ok=false;
+  try{const q=encodeURIComponent(`name='${GF}' and trashed=false`),L=(await(await api('drive/v3/files?q='+q+'&orderBy=createdTime&fields=files(id)')).json()).files||[];let id=L[0]?.id,got=0,need=true;
+    if(id){const j=await(await api('drive/v3/files/'+id+'?alt=media',{cache:'no-store'})).json().catch(()=>null);
+      if(j?.docs&&good(j.docs,1)){for(const k in j.docs)if(U(j.docs[k])>U(docs[k])){docs[k]=j.docs[k];got++}need=Object.keys(docs).some(k=>!j.docs[k]||U(docs[k])>U(j.docs[k]));if(got)store()}
+      else{const e=new Error('drive file');e.s='file';throw e}}
+    const body=JSON.stringify({app:'treniruotes',v:1,docs});
+    if(need&&id)await api('upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+    else if(!id&&Object.keys(docs).length){const b='tr'+Date.now();await api('upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:GF,mimeType:'application/json'})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`})}
+    if(!gd.email){const a=await(await api('drive/v3/about?fields=user(emailAddress)')).json().catch(()=>({}));gset({email:a.user?.emailAddress||''})}
+    gset({last:t0,login:false,err:''});ok=true;if(say)toast('Išsaugota Google Drive.');if(got||say)soft()}
+  catch(e){if(e.s==401){ls.set('tr-tok',null);gset({login:true})}else gset({err:String(e.s||'net')});if(say)toast(e.s==401?'Reikia iš naujo prisijungti prie Google.':e.s==403?'Google Drive neleido išsaugoti. Parašyk programėlės autoriui.':e.s=='file'?'Google Drive failas sugadintas, todėl jo neperrašiau.':'Nepavyko pasiekti Google Drive. Pabandysiu vėliau.')}
+  gbusy=false;sync();if(ok&&gdirty())glater(15000)}
+const glater=ms=>{if(!gd.on||!GID)return;clearTimeout(gtm);gtm=setTimeout(gsync,ms)};
+/* po treniruotės: jei prisijungimas pasibaigė, tyliai jį atnaujinti */
+async function gfinish(){if(!GID||!gd.on)return;if(tok())return gsync();if(gd.login)return;try{await fetch('https://www.googleapis.com/drive/v3/about?fields=user',{cache:'no-store',signal:AbortSignal.timeout(4000)})}catch{return}if($('#dlg').open||active())return;login(true)}
+addEventListener('online',()=>glater(1000));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gd.on)glater(800)});
+const gcard=()=>!GID?'':`<h2>Google Drive</h2>${gd.on?`<p>${gd.email?esc(gd.email)+'. ':''}${gd.login?'Prisijungimas baigėsi, prisijunk iš naujo.':gd.last?'Paskutinį kartą išsaugota '+full(gd.last)+' '+new Date(gd.last).toTimeString().slice(0,5)+'.':'Dar neišsaugota.'}</p><button class="pri" data-a="gnow">${tok()?'Išsaugoti dabar':'Prisijungti ir išsaugoti'}</button><button class="sec" style="width:100%;margin-top:10px" data-a="goff">Atsijungti</button>`:`<p>Po kiekvienos treniruotės įrašai bus išsaugomi tavo asmeniniame Drive. Programėlė matys tik savo pačios failą.</p><button class="pri" data-a="gon">Prisijungti prie Google</button>`}`;
 
 /* ---- Excel skaitymas ---- */
 const lib=()=>window.XLSX?Promise.resolve():new Promise((y,n)=>{const c=document.createElement('script');c.src='xlsx.mini.min.js';c.onload=y;c.onerror=n;document.head.append(c)});
@@ -141,18 +173,18 @@ function parse(wb){
 async function readPlan(f){toast('Skaitau failą…');try{await lib();const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true,cellFormula:false,cellHTML:false,UTC:true}),p=parse(wb);$('#tst').hidden=true;
     if(!p){ask('Nepavyko atpažinti plano','Faile turi būti lentelė su stulpeliais „Pratimas“, „Serijos“ ir „Pakartojimai“. Atsisiųsk pavyzdinį failą ir užpildyk jį pagal savo planą.','Gerai',()=>{});return}
     p.name=f.name;pend=p;render();scrollTo(0,0)}catch(e){console.warn(e);ask('Nepavyko atidaryti failo','Patikrink, ar tai Excel failas (.xlsx). Jei planas yra Google Sheets, atsisiųsk jį kaip „Microsoft Excel“.','Gerai',()=>{})}}
-function usePlan(){const id='p-'+Date.now().toString(36);docs[id]=pend;docs.cfg={...docs.cfg,type:'cfg',plan:id};pend=null;pick=null;save();tab='treniruote';go('treniruote')}
+function usePlan(){const id='p-'+Date.now().toString(36);docs[id]=pend;docs.cfg={...docs.cfg,type:'cfg',plan:id};pend=null;pick=null;save(id);save('cfg');tab='treniruote';go('treniruote')}
 
 /* ---- atsarginė kopija ---- */
 async function backup(){const n='treniruotes-kopija-'+iso(Date.now())+'.json',f=new File([JSON.stringify({app:'treniruotes',v:1,docs})],n,{type:'application/json'});
   const ok=()=>{ls.set('tr-bk',Date.now());render();toast('Kopija paruošta.')};
   if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});ok();return}catch(e){if(e.name=='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);ok()}
-const good=d=>d&&typeof d=='object'&&Object.entries(d).every(([k,v])=>v&&typeof v=='object'&&(k=='cfg'||v.type=='plan'&&Array.isArray(v.days)&&v.days.every(q=>Array.isArray(q.x))&&v.ex||v.type=='s'&&Array.isArray(v.ex)&&v.ex.every(e=>Array.isArray(e.sets))))&&d[d.cfg?.plan]?.type=='plan';
+const good=(d,any)=>d&&typeof d=='object'&&Object.entries(d).every(([k,v])=>v&&typeof v=='object'&&(k=='cfg'||v.type=='del'||v.type=='plan'&&Array.isArray(v.days)&&v.days.every(q=>Array.isArray(q.x))&&v.ex||v.type=='s'&&Array.isArray(v.ex)&&v.ex.every(e=>Array.isArray(e.sets))))&&(any||d[d.cfg?.plan]?.type=='plan');
 async function readBackup(f){let j;try{j=JSON.parse(await f.text())}catch{}if(j?.app!='treniruotes'||!good(j.docs)){ask('Tai ne programėlės kopija','Pasirink failą, kurio pavadinimas prasideda „treniruotes-kopija“.','Gerai',()=>{});return}
-  const n=Object.values(j.docs).filter(q=>q.type=='s').length,fn=()=>{docs=j.docs;save();pend=null;ls.set('tr-bk',Date.now());go('istorija');toast('Įrašai atkurti.')};
+  const n=Object.values(j.docs).filter(q=>q.type=='s').length,fn=()=>{const t=Date.now();for(const k in docs)if(!j.docs[k])j.docs[k]={type:'del'};docs=j.docs;for(const k in docs)docs[k].u=t;save();pend=null;ls.set('tr-bk',Date.now());go('istorija');toast('Įrašai atkurti.')};
   Object.keys(docs).length?ask('Atkurti iš kopijos?',`Kopijoje yra ${pl(n,'treniruotė','treniruotės','treniruočių')}. Dabartiniai įrašai šiame telefone bus pakeisti.`,'Atkurti',fn):fn()}
-const needBk=()=>{const d=done();return d.length>2&&Date.now()-(ls.get('tr-bk',0)||d[0].start)>14*864e5};
+const needBk=()=>{if(gd.on&&Date.now()-(gd.last||0)<14*864e5)return false;const d=done();return d.length>2&&Date.now()-(ls.get('tr-bk',0)||d[0].start)>14*864e5};
 
 /* ---- skaičiavimai (pagal trenerio žurnalą) ---- */
 const swaps=()=>docs.cfg?.swaps||{},nameOf=(d,i)=>{const n=swaps()[pid()+'/'+d+'-'+i];return n&&D().ex[n]?n:D().days[d].x[i].n};
@@ -191,7 +223,7 @@ function home(){const d=pick??nextDay(),D0=D().days[d].x,ds=done(),l=ds[ds.lengt
   <div class="w">${a?'':`<div class="seg" style="grid-template-columns:repeat(${Math.min(D().days.length,D().days.length==4?2:3)},minmax(0,1fr))" aria-label="Pasirink treniruotę">${D().days.map((q,i)=>`<button data-a="pick" data-d="${i}" aria-pressed="${i==d}">${esc(q.s)}</button>`).join('')}</div>`}
   ${!a&&h<48?`<div class="note"><p>Nuo paskutinės treniruotės praėjo mažiau nei 48 valandos. Jei kartojasi tie patys raumenys, geriau dar pailsėti.</p></div>`:''}
   ${(a?SX(a):D0).map((x,i)=>{const n=a?a.ex[i].n:nameOf(d,i),p=prevOf(a?a.day:d,i,n,Infinity,a?a.p:pid());return`<div class="li"><span class="let">${esc(x.b)}</span><div><b>${esc(lt(n))}</b><span class="mut sm">${esc(mus(x.m))}</span><span class="sm num">${p?'Praeitą kartą '+stl(p.e):(isBO(x)?'1 + back-off':pl(nSets(x),'serija','serijos','serijų'))+' po '+goal(n,x,0)+(timed(n)?'':' kart.')}</span></div>${vid(n)}</div>`}).join('')}
-  ${needBk()?`<div class="note"><p>Pasidaryk atsarginę kopiją, kad neprarastum įrašų.</p><button class="sec" data-a="backup">Išsaugoti kopiją</button></div>`:''}</div>`}
+  ${gd.on&&gd.login?`<div class="note"><p>Google Drive atsijungė. Įrašai telefone saugūs, bet į Drive nekeliauja.</p><button class="sec" data-a="gnow">Prisijungti</button></div>`:''}<p class="mut sm sync" style="margin-top:18px">${syncT()}</p>${needBk()?`<div class="note"><p>Pasidaryk atsarginę kopiją, kad neprarastum įrašų.</p><button class="sec" data-a="backup">Išsaugoti kopiją</button></div>`:''}</div>`}
 const vid=(n,long)=>/^https:\/\//.test(ex(n).v)?`<a class="btn" href="${esc(ex(n).v)}" target="_blank" rel="noopener" aria-label="Video: ${esc(lt(n))}">${long?'Žiūrėti video':'Video'}</a>`:'';
 
 const full1=(s,i)=>s.ex[i].sets.every(q=>q.ok);
@@ -248,8 +280,8 @@ function planV(){
   if(pend){const n=pend.days.reduce((a,d)=>a+d.x.length,0),c=n%10==1&&n%100!=11;return`<div class="hero"><div class="w">${bar(Math.min(7,pend.days.length),Math.min(7,pend.days.length))}<h1>Planas perskaitytas</h1><p>${pl(pend.days.length,'treniruotė','treniruotės','treniruočių')}, ${pl(n,'pratimas','pratimai','pratimų')}. Peržiūrėk, ar viskas teisinga.</p><button class="pri" data-a="usePlan">Naudoti šį planą</button><button class="sec" style="width:100%;margin-top:10px" data-a="nopend">Atšaukti</button></div></div><div class="w">${pend.days.map(d=>`<h2>${esc(d.t)}</h2>${d.x.map(x=>`<div class="li"><span class="let">${esc(x.b)}</span><div><b>${esc(lt(x.n))}</b><span class="mut sm">${isBO(x)?'1 + back-off':pl(nSets(x),'serija','serijos','serijų')}, ${esc(pend.ex[x.n].r)}${/min|sek/i.test(pend.ex[x.n].r)?'':' kart.'}${pend.ex[x.n].v?', yra video':''}</span></div></div>`).join('')}`).join('')}</div>`}
   if(!D()){const ph=/iPhone|iPad|Android/.test(navigator.userAgent)&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone;return`<div class="hero"><div class="w">${bar(2,5)}<h1>Tavo treniruotės telefone</h1><p>Įkelk savo planą iš Excel. Programėlė sudės treniruotes, o tu žymėsi svorius ir matysi progresą.</p>${up('pri','Įkelti Excel planą')}</div></div><div class="w">
    ${ph?`<div class="note"><p><b>Pirma įsidėk programėlę į telefoną</b>, tik tada kelk planą.</p><p>${/Android/.test(navigator.userAgent)?'Naršyklės meniu ⋮ pasirink „Pridėti prie pagrindinio ekrano“.':'Naršyklėje Safari spausk „Bendrinti“, tada „Į pradžios ekraną“.'} Atidaryk ją iš naujos piktogramos.</p></div>`:''}
-   <h2>Neturi tinkamo failo?</h2><p>Atsisiųsk pavyzdį ir surašyk savo pratimus.</p>${ex0}<h2>Jau naudojaisi anksčiau?</h2>${rs}<p class="mut sm" style="margin-top:22px">Planas ir įrašai lieka tik tavo įrenginyje. Niekas kitas jų nemato.</p></div>`}
-  const b=ls.get('tr-bk',0);return`<div class="hero"><div class="w"><h1>Planas ir duomenys</h1><p>${esc(D().name||'Tavo planas')}, įkeltas ${full(D().at)}</p></div></div><div class="w"><h2>Atsarginė kopija</h2><p>Įrašai yra tik šiame telefone. Išsaugok kopiją, pavyzdžiui, savo Google Drive. ${b?'Paskutinė kopija: '+full(b)+'.':'Kopijos dar nėra.'}</p><button class="pri" data-a="backup">Išsaugoti kopiją</button><div style="height:10px"></div>${rs}
+   <h2>Neturi tinkamo failo?</h2><p>Atsisiųsk pavyzdį ir surašyk savo pratimus.</p>${ex0}<h2>Jau naudojaisi anksčiau?</h2>${GID?`<button class="sec" style="width:100%;min-height:54px;margin-bottom:10px" data-a="gon">Atkurti iš Google Drive</button>`:''}${rs}<p class="mut sm" style="margin-top:22px">Planas ir įrašai lieka tavo įrenginyje${GID?' ir, jei prisijungsi, tavo Google Drive':''}. Programėlės autorius jų nemato.</p></div>`}
+  const b=ls.get('tr-bk',0);return`<div class="hero"><div class="w"><h1>Planas ir duomenys</h1><p>${esc(D().name||'Tavo planas')}, įkeltas ${full(D().at)}</p></div></div><div class="w">${gcard()}<h2>Atsarginė kopija faile</h2><p>${gd.on?'Papildoma kopija, jei jos norėtum.':'Įrašai yra tik šiame telefone. Išsaugok kopiją, pavyzdžiui, savo Google Drive.'} ${b?'Paskutinė kopija: '+full(b)+'.':'Kopijos dar nėra.'}</p><button class="${GID?'sec':'pri'}" style="width:100%;font-size:${GID?16:18}px" data-a="backup">Išsaugoti kopiją</button><div style="height:10px"></div>${rs}
    <h2>Naujas planas</h2><p>Senos treniruotės liks istorijoje.${active()?' Pirma užbaik pradėtą treniruotę.':''}</p>${active()?'':up('sec','Įkelti naują Excel')}<div style="height:10px"></div>${ex0}<p class="mut sm sync" style="margin-top:18px">${syncT()}</p></div>`}
 
 let training=false;
@@ -272,6 +304,7 @@ setInterval(()=>drawT(),500);
 /* ---- veiksmai ---- */
 const ask=(h,b,y,fn)=>{const d=$('#dlg');d.innerHTML=`<h3>${h}</h3><p style="margin:10px 0 16px">${b}</p><button class="pri" id="yes">${y}</button><button class="sec" style="width:100%;margin-top:10px" data-a="close">Ne, grįžti</button>`;$('#yes').onclick=()=>{d.close();fn()};d.showModal()};
 const A={
+ gon:()=>login(),gnow:()=>tok()?gsync(true):login(),goff:()=>ask('Atsijungti nuo Google Drive?','Įrašai liks telefone ir jau išsaugotas failas liks tavo Drive, bet nauji įrašai ten nebekeliaus.','Atsijungti',()=>{ls.set('tr-tok',null);gd={};ls.set('tr-gd',gd);render()}),
  usePlan,backup,nopend:()=>{pend=null;render()},
  tab:b=>{training=false;pend=null;go(b.dataset.t)},
  pick:b=>{pick=+b.dataset.d;render()},
@@ -290,14 +323,14 @@ const A={
   save(id);render()},
  finish:()=>{const id=cur(),s=docs[id];s.ex.forEach(e=>e.sets.forEach(q=>{if(q.r&&(q.k!=null||timed(e.n)))q.ok=true}));
   if(!s.ex.some(e=>oks(e).length)){toast('Dar nepažymėta nė viena serija.');return}
-  const fin=()=>{const ed=!!editId;s.end??=Date.now();save(id,1);stopRest();training=false;editId=null;viewId=id;fresh=!ed;tab=ed?'istorija':'treniruote';render();scrollTo(0,0)};
+  const fin=()=>{const ed=!!editId;s.end??=Date.now();save(id,1);stopRest();training=false;editId=null;viewId=id;fresh=!ed;tab=ed?'istorija':'treniruote';render();scrollTo(0,0);setTimeout(gfinish,1800)};
   const left=s.ex.filter((_,i)=>!full1(s,i)).length;left&&!editId?ask('Baigti treniruotę?',`Dar liko ${pl(left,'nebaigtas pratimas','nebaigti pratimai','nebaigtų pratimų')}. Nepažymėtos serijos nebus įskaičiuotos.`,'Baigti treniruotę',fin):fin()},
  swap:b=>{const id=cur(),s=docs[id],i=+b.dataset.i,x=SX(s)[i],has=s.ex[i].sets.some(q=>q.r||q.k),d=$('#dlg');
   d.innerHTML=`<h3>Keisti pratimą</h3><p style="margin:8px 0">Keisk tik jei pratimo nėra salėje, jis kelia nemalonų skausmą arba 3 savaites nėra progreso. Pakeitimas galios ir kitoms treniruotėms.${has?' <b>Jau įrašytos šio pratimo serijos bus išvalytos.</b>':''}</p>${x.alt.map(n=>`<div class="row" style="border-bottom:1px solid var(--line)"><button class="li" style="border:0" data-a="swapto" data-i="${i}" data-n="${esc(n)}" ${n==s.ex[i].n?'disabled':''}><div><b>${esc(lt(n))}</b><span class="mut sm">${n==s.ex[i].n?'Dabar pasirinktas':esc(og(n))+(n==x.n?' (pagal planą)':'')}</span></div></button>${vid(n)}</div>`).join('')}<button class="sec" style="width:100%;margin-top:16px" data-a="close">Nekeisti</button>`;d.showModal()},
  swapto:b=>{const id=cur(),s=docs[id],i=+b.dataset.i,n=b.dataset.n;s.ex[i].n=n;s.ex[i].sets.forEach(q=>{q.k=q.r=null;q.ok=false});save(id);
   if(!editId){const c=docs.cfg||{type:'cfg'};c.swaps={...c.swaps,[s.p+'/'+s.day+'-'+i]:n};docs.cfg=c;save('cfg')}$('#dlg').close();render()},
  close:()=>$('#dlg').close(),
- del:b=>{const id=b.dataset.id;ask('Ištrinti treniruotę?','Visos jos serijos dings ir iš progreso. Atkurti nebus galima.','Ištrinti',()=>{delete docs[id];save(id,1);viewId=editId=null;training=false;stopRest();render();scrollTo(0,0)})},
+ del:b=>{const id=b.dataset.id;ask('Ištrinti treniruotę?','Visos jos serijos dings ir iš progreso. Atkurti nebus galima.','Ištrinti',()=>{docs[id]={type:'del'};save(id,1);glater(1500);viewId=editId=null;training=false;stopRest();render();scrollTo(0,0)})},
  view:b=>{viewId=b.dataset.id;fresh=false;render();scrollTo(0,0)},back:()=>{viewId=null;fresh=false;render();scrollTo(0,0)},
  edit:b=>{editId=b.dataset.id;viewId=null;openEx=0;tab='istorija';render();scrollTo(0,0)},
  pdet:b=>{pdet=pdet==b.dataset.k?null:b.dataset.k;render()},
@@ -314,7 +347,7 @@ addEventListener('input',e=>{const t=e.target;if(t.type=='file')return;if(t.id==
   if(t.dataset.k&&t.dataset.j){const id=cur(),q=docs[id]?.ex[t.dataset.i].sets[t.dataset.j];if(!q)return;const v=pn(t.value);q[t.dataset.k]=t.dataset.k=='r'&&v!=null?Math.round(v):v;if(t.dataset.k=='r'&&!v&&q.ok){q.ok=false;t.closest('.set').querySelector('.chk').setAttribute('aria-pressed','false')}save(id)}});
 addEventListener('change',e=>{if(e.target.type=='file'){const f=e.target.files[0],k=e.target.dataset.f;e.target.value='';if(f)k=='xls'?readPlan(f):readBackup(f);return}if(e.target.id=='sdate'&&e.target.value&&editId){const s=docs[editId],[y,m,d]=e.target.value.split('-').map(Number),n=new Date(s.start);n.setFullYear(y,m-1,d);const df=n-s.start;s.start+=df;if(s.end)s.end+=df;save(editId)}});
 addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.step input'))e.target.blur()});
-route();render();drawT(true);
+const back=oauthBack();if(!back)route();render();drawT(true);if(gd.on)setTimeout(()=>gsync(back&&!viewId),300);
 if('serviceWorker'in navigator&&/^https|localhost/.test(location.protocol+location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
 }
 </script></body></html>
