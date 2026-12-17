@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mano treniruotės</title>
+<meta name="description" content="Treniruočių programėlė: įkelk savo planą iš Excel ir žymėk svorius bei pakartojimus.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Treniruotės"><meta name="theme-color" content="#2540c9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11131c);--ink:light-dark(#14172a,#f0f1f7);--mut:light-dark(#585d75,#a6abc2);--line:light-dark(#dcdeea,#2d3146);--soft:light-dark(#eef0fb,#1c2032);--hero:light-dark(#2540c9,#2238ab);--act:light-dark(#2540c9,#8fa1ff);--onact:light-dark(#fff,#10142b);--ok:light-dark(#137a43,#5fd093);--bad:light-dark(#c01f2e,#ff8790);--badbg:light-dark(#fdebec,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+body.rest{padding-bottom:176px}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:38px}h2{font-size:25px;margin:30px 0 10px}h3{font-size:21px}
+p{margin:0 0 10px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;padding:0 14px;border-radius:10px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.w{max-width:680px;margin:0 auto;padding:0 16px}
+.hero{background:var(--hero);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 22px}.hero :focus-visible{outline-color:#fff}
+.hero p{margin:6px 0 0;color:#dfe4ff}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
+.pri{background:var(--act);color:var(--onact);font-weight:600;font-size:18px;min-height:54px;width:100%}
+.hero .pri{background:#fff;color:#1c319f;margin-top:16px}
+.sec{border:1.5px solid var(--line);font-weight:500}.hero .sec{border-color:#8f9ff0;color:#fff}
+.lnk{color:var(--act);font-weight:600;padding:0 4px}a{color:var(--act);font-weight:600}
+a.btn{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;text-decoration:none}
+.mut{color:var(--mut)}.sm{font-size:14px}.up{color:var(--ok);font-weight:600}.dn{color:var(--bad);font-weight:600}.num{font-variant-numeric:tabular-nums}
+/* štanga */
+.bar{display:flex;align-items:center;height:104px;margin:14px 0 2px;position:relative}
+.bar::before{content:"";position:absolute;inset:calc(50% - 4px) 0;background:#c7cdea;border-radius:4px}
+.side{display:flex;align-items:center;gap:3px;flex:1;position:relative}.side.l{flex-direction:row-reverse}
+.side::before{content:"";width:8px;height:30px;background:#c7cdea;border-radius:3px}
+.side i{width:clamp(9px,3.4vw,18px);border-radius:4px;border:2px dashed #8f9ff0;background:var(--hero)}
+.side i.on{border:0;background:var(--c)}.side i.new{animation:load .45s cubic-bezier(.2,.8,.3,1.2)}
+.grip{flex:0 0 30%}
+@keyframes load{from{transform:translateX(var(--d));opacity:0}}
+/* sąrašai */
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin:16px 0}
+.seg button{padding:0 4px;font-weight:500}.seg [aria-pressed=true]{background:var(--act);color:var(--onact);font-weight:600}
+.li{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line);border-radius:0}
+.li>div{flex:1}.li b{font-weight:600;display:block;line-height:1.3}.li span{display:block}
+.li .let{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;line-height:1;background:var(--soft);font:700 18px/1 "Barlow Condensed",sans-serif}
+.li .let.on{background:var(--ok);color:var(--bg)}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;margin:14px 0}.note p:last-child{margin:0}.note.bad{background:var(--badbg)}
+/* pratimas */
+.hero.top{position:sticky;top:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 0 10px}.top .bar{height:58px;margin:4px 0 0}.top h1{font-size:25px}
+.ex{border-bottom:1px solid var(--line)}.ex .li{border:0}.ex.open{background:var(--soft);margin:8px -16px;padding:4px 16px 18px;border:0}
+.ex.open .let:not(.on){background:var(--bg)}
+.goal{display:flex;gap:22px;margin:2px 0 12px;flex-wrap:wrap}.goal div{font:700 23px/1.1 "Barlow Condensed",sans-serif}.goal small{display:block;font:400 14px/1.4 Barlow,sans-serif;color:var(--mut)}
+.set{margin-top:12px}.set>.row{gap:8px}
+.step{flex:1;display:flex;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.step button{flex:0 0 36px;padding:0;font-size:22px;min-height:52px;border-radius:0;color:var(--act)}
+.step label{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:13px;line-height:1.1;color:var(--mut)}
+.step input{width:100%;border:0;background:none;text-align:center;font-weight:600;font-size:19px;padding:0;color:var(--ink);outline-offset:-3px}
+.step input::placeholder{color:var(--mut);opacity:.75;font-weight:500}
+.chk{flex:0 0 54px;height:56px;padding:0;border:2px solid var(--act);color:var(--act);font-size:25px;font-weight:700;background:var(--bg);border-radius:12px}
+.chk[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;color:var(--act);font-weight:500}details[open]>summary::after{content:"−"}
+.ex details{border:0}.ex summary{min-height:44px;color:var(--act)}
+.txt{white-space:pre-line;padding-bottom:16px;max-width:66ch}
+/* apačia */
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:9}nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:500;color:var(--mut);padding:4px 0;min-height:54px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current]{color:var(--act);font-weight:600}
+#tm{position:fixed;inset:auto 0 calc(67px + env(safe-area-inset-bottom));z-index:8;background:var(--ink);color:var(--bg);padding:8px 0}#tm .big{font-size:34px;min-width:74px}#tm .row{gap:7px}#tm button{flex:none;white-space:nowrap;padding:0 9px;border:1.5px solid color-mix(in srgb,var(--bg) 40%,transparent)}#tm.end{background:var(--ok)}
+#tst{position:fixed;inset:calc(12px + env(safe-area-inset-top)) 16px auto;z-index:20;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;text-align:center}
+[hidden]{display:none!important}
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 24px));max-height:86vh;padding:20px 18px;overflow:auto}dialog::backdrop{background:#0009}
+/* grafikai */
+.bars{display:flex;align-items:flex-end;gap:5px;height:150px;margin-top:14px}.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px;color:var(--mut)}.bars i{display:block;background:var(--act);opacity:.45;border-radius:4px 4px 0 0;min-height:2px}.bars div:last-child i{opacity:1}
+.spark{flex:0 0 66px;height:30px;overflow:visible}svg polyline{fill:none;stroke:var(--act);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-weight:500;color:var(--mut);font-size:14px}td,th{padding:8px 8px 8px 0;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right;padding-right:0}
+.file{display:grid;place-items:center;min-height:54px;border-radius:10px;font-weight:600;font-size:18px;cursor:pointer;text-align:center}.file input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within{outline:3px solid var(--act);outline-offset:2px}.file.sec{font-weight:500;font-size:16px}
+.fld{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+@media(min-width:420px){.step button{flex-basis:44px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main id="app"><div class="hero"><div class="w"><h1>Mano treniruotės</h1><p>Kraunama…</p></div></div></main>
+<div id="tm" role="timer" hidden></div><div id="tst" role="status" hidden></div><dialog id="dlg"></dialog>
+<nav aria-label="Meniu"><div class="w" id="nav"></div></nav>
+<script>
+{
+const LT={"45° Hip Extension (Glute Bias)": "Klubų tiesimas ant 45° suoliuko", "Ab Wheel Rollout": "Preso ratukas", "Band-Assisted Nordic Curl": "Šiaurietiškas kojų lenkimas su guma", "Band-Assisted Reverse Nordic Curl": "Atvirkštinis šiaurietiškas lenkimas su guma", "Bayesian Cable Curl": "Rankos lenkimas su bloku, stovint nugara į jį", "Behind-the-Back One-Handed Cable Curl": "Vienos rankos lenkimas su bloku iš už nugaros", "Bird Dog": "Priešingos rankos ir kojos tiesimas klūpint", "Cable Cross Push Down": "Rankų tiesimas žemyn kryžminiuose blokuose", "Cable Hip Abduction": "Kojos atvedimas su bloku", "Cable Low Row": "Horizontali bloko trauka sėdint", "Chest-Supported DB Rear Delt Raise": "Hantelių kėlimas galiniams pečiams su atrama", "Chest-Supported DB Row": "Hantelių trauka su krūtinės atrama", "Chest-Supported Machine Row": "Trauka treniruoklyje su krūtinės atrama", "Chest-Supported T-Bar Row": "T formos štangos trauka su krūtinės atrama", "Cross Cable Lateral Raise": "Rankų kėlimas į šonus kryžminiuose blokuose", "Dead Bug": "Priešingos rankos ir kojos tiesimas gulint", "Dumbbell Lateral Raise": "Hantelių kėlimas į šonus", "Glute Bridge": "Sėdmenų tiltelis", "Hack Squat": "Pritūpimai „Hack“ treniruoklyje", "Heel-Elevated Smith Machine Squat": "Pritūpimai Smito staklėse pakeltais kulnais", "Hip Thrust": "Klubų kėlimas su štanga", "Incline Dumbbell Press": "Hantelių spaudimas ant nuožulnaus suoliuko", "Incline Machine Press": "Nuožulnus spaudimas treniruoklyje", "Incline Smith Machine Press": "Nuožulnus spaudimas Smito staklėse", "Leg Press": "Kojų spaudimas", "Low Cable Lateral Raise": "Rankos kėlimas į šoną su apatiniu bloku", "Lying Leg Curl": "Kojų lenkimas gulint", "Machine Hip Thrust": "Klubų kėlimas treniruoklyje", "Machine Lateral Raise": "Rankų kėlimas į šonus treniruoklyje", "Neutral Grip Lat Pulldown": "Viršutinio bloko trauka neutraliu suėmimu", "Pallof Press": "Pallofo spaudimas", "Pendulum Squat": "Pritūpimai švytuokliniame treniruoklyje", "Plank": "Lenta", "Rear Delt Cable Fly": "Rankų skėtimas atgal su blokais", "Reverse Pec Deck Fly": "Rankų skėtimas atgal treniruoklyje", "Romanian Deadlift (RDL)": "Rumuniška mirties trauka", "Seated Hip Abduction Machine": "Kojų skėtimas treniruoklyje sėdint", "Seated Incline Dumbbell Curl": "Hantelių lenkimas ant nuožulnaus suoliuko", "Seated Leg Curl": "Kojų lenkimas sėdint", "Seated Leg Extension": "Kojų tiesimas sėdint", "Single-Arm Cable Row": "Horizontali bloko trauka viena ranka", "Single-Arm Cable Tricep Pushdown": "Vienos rankos tiesimas žemyn su bloku", "Single-Arm Lat Pulldown": "Viršutinio bloko trauka viena ranka", "Smith Machine Hip Thrust": "Klubų kėlimas Smito staklėse", "Straight-Arm Cable Pulldown": "Bloko trauka žemyn tiesiomis rankomis", "Triceps Rope Extension": "Rankų tiesimas su virve", "Wall-Supported Single-Leg RDL": "Rumuniška trauka viena koja prie sienos", "Wide Grip Cable Row": "Horizontali bloko trauka plačiu suėmimu", "Wide Grip Lat Pulldown": "Viršutinio bloko trauka plačiu suėmimu", "Incline Cable Fly": "Nuožulnus rankų suvedimas su blokais", "Converging Chest Press Machine": "Spaudimas nuo krūtinės treniruoklyje", "Flat Smith Machine Press": "Spaudimas gulint Smito staklėse", "Cable Chest Press": "Spaudimas nuo krūtinės su blokais", "Pec Deck Fly": "Rankų suvedimas treniruoklyje", "Biceps Curl Machine": "Rankų lenkimas treniruoklyje", "Preacher Curl (Machine / EZ-Bar)": "Rankų lenkimas ant Skoto suoliuko", "Hammer Curl": "Hantelių lenkimas neutraliu suėmimu", "Rope Hammer Curl": "Rankų lenkimas su virve", "Overhead Cable Tricep Extension": "Rankų tiesimas virš galvos su bloku", "EZ-Bar Skull Crusher": "Prancūziškas spaudimas su EZ štanga", "JM Press / Smith Machine Close-Grip Press": "Spaudimas siauru suėmimu Smito staklėse", "Dips": "Atsispaudimai lygiagretėse", "Dip Machine": "Atsispaudimai lygiagretėse treniruoklyje", "Supported Bulgarian Split Squat": "Bulgariški pritūpimai su atrama", "Bulgarian Split Squat": "Bulgariški pritūpimai", "Cable Kickback": "Kojos tiesimas atgal su bloku", "Seated Hip Adduction Machine": "Kojų suvedimas treniruoklyje sėdint", "Cable Hip Adduction": "Kojos pritraukimas su bloku", "Copenhagen Adduction": "Kopenhagos šoninė lenta", "Standing Calf Raise": "Pasistiebimai stovint", "Seated Leg Press Calf Raise": "Pasistiebimai sėdimame kojų spaudimo treniruoklyje", "Leg Press Calf Raise": "Pasistiebimai kojų spaudimo treniruoklyje", "Seated Calf Raise": "Pasistiebimai sėdint", "Conventional Deadlift": "Klasikinė mirties trauka", "Sumo Deadlift": "Sumo mirties trauka", "Barbell Back Squat": "Pritūpimai su štanga", "Smith Back Squat": "Pritūpimai Smito staklėse", "Single-Leg Leg Press": "Kojų spaudimas viena koja", "Kneeling Cable Crunch": "Pilvo lenkimas klūpint su bloku", "Mat Crunch": "Pilvo lenkimas gulint", "Hanging Knee Raise": "Kelių kėlimas kabant", "Reverse Crunch": "Atvirkštinis pilvo lenkimas"},
+MG_={"Sėdmenys (Glutes)": "Sėdmenys", "Keturgalvis (Quads)": "Šlaunies keturgalvis", "Nugara (Lats)": "Nugara, platieji raumenys", "Dvigalvis (Hamstrings)": "Šlaunies dvigalvis", "Pečiai (Lateral Delts)": "Pečiai, šoninė dalis", "Krūtinė (Clavicular Head)": "Krūtinė, viršutinė dalis", "Pilvo presas (Abs & Core)": "Pilvo presas", "Nugara (Upper Back)": "Nugara, viršutinė dalis", "Sėdmenys (Glute Medius)": "Sėdmenys, vidurinis raumuo", "Bicepsas (Biceps)": "Bicepsas", "Pečiai (Rear Delts)": "Pečiai, galinė dalis", "Tricepsas (Triceps)": "Tricepsas", "Krūtinė (Sternal Head)": "Krūtinė, vidurinė dalis", "Žastinis raumuo (Brachialis)": "Žastinis raumuo", "Pritraukiamieji (Adductors)": "Pritraukiamieji raumenys", "Blauzdos (Calves)": "Blauzdos", "Užpakalinė grandinė (Posterior Chain)": "Užpakalinė grandinė", "Priekinė grandinė (Anterior Chain)": "Priekinė grandinė"};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const MO=['sausis','vasaris','kovas','balandis','gegužė','birželis','liepa','rugpjūtis','rugsėjis','spalis','lapkritis','gruodis'],MG=['sausio','vasario','kovo','balandžio','gegužės','birželio','liepos','rugpjūčio','rugsėjo','spalio','lapkričio','gruodžio'];
+const pl=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10==0||(n%100>10&&n%100<20)?c:b);
+const f=n=>n==null?'':String(Math.round(n*100)/100).replace('.',','),big=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g,' ');
+const pn=s=>{s=String(s).replace(',','.').trim();const n=parseFloat(s);return s===''||!isFinite(n)||n<0?null:Math.min(n,2000)};
+const r25=n=>Math.round(n/2.5)*2.5,dt=t=>{const d=new Date(t);return d.getDate()+' d.'},full=t=>{const d=new Date(t);return MG[d.getMonth()]+' '+d.getDate()+' d.'};
+const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const monday=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()};
+const ex=n=>{const p=D()?.ex[n];if(p)return p;for(const k in docs)if(docs[k]?.type=='plan'&&docs[k].ex[n])return docs[k].ex[n];return{r:'8-10',v:'',e:''}},lt=n=>LT[n]||n,og=n=>LT[n]?n:'',mus=m=>MG_[m]||String(m||'').replace(/\s*\(.*\)/,'');
+const timed=n=>/min|sek/i.test(ex(n).r),core=x=>/pilv|abs\b|core/i.test(x.m),light=(n,x)=>core(x)||/Bodyweight|^Bench$/.test(ex(n).e);
+const rng=n=>{const m=ex(n).r.match(/(\d+)(?:\s*[-–]\s*(\d+))?/);return m?[+m[1],+(m[2]||m[1])]:[8,10]},isBO=x=>/BO/.test(x.s),nSets=x=>isBO(x)?2:Math.min(10,Math.max(1,parseInt(x.s)||1));
+const goal=(n,x,i)=>{if(timed(n))return ex(n).r.replace('-','–');const[a,b]=rng(n),k=isBO(x)&&i==1?4:0;return a==b?String(a+k):a+k+'–'+(b+k)};
+
+/* ---- duomenys: viskas lieka šiame įrenginyje ---- */
+let docs=ls.get('tr-docs',{}),pend=null;const loaded=true;
+const pid=()=>docs.cfg?.plan,D=()=>docs[pid()],SD=s=>docs[s.p].days[s.day],SX=s=>SD(s).x;
+let failed=false;const save=()=>{try{localStorage.setItem('tr-docs',JSON.stringify(docs));failed=false}catch{failed=true;toast('Nepavyko išsaugoti. Patikrink, ar neįjungtas privatus naršymas.')}sync()};
+const syncT=()=>failed?'Neišsaugota: naršyklė neleidžia saugoti duomenų.':'Įrašai saugomi šiame telefone.';
+const sync=()=>document.querySelectorAll('.sync').forEach(e=>e.textContent=syncT());
+addEventListener('storage',e=>{if(e.key=='tr-docs'){docs=ls.get('tr-docs',{});soft()}});
+
+/* ---- Excel skaitymas ---- */
+const lib=()=>window.XLSX?Promise.resolve():new Promise((y,n)=>{const c=document.createElement('script');c.src='xlsx.mini.min.js';c.onload=y;c.onerror=n;document.head.append(c)});
+const cap=t=>{t=t.trim();return t&&t==t.toUpperCase()?t[0]+t.slice(1).toLowerCase():t};
+function parse(wb){
+  const G=n=>{const w=wb.Sheets[n];if(!w||!w['!ref'])return[];const R=XLSX.utils.decode_range(w['!ref']),o=[];for(let r=0;r<=Math.min(R.e.r,1500);r++){o[r]=[];for(let c=0;c<=Math.min(R.e.c,40);c++){const q=w[XLSX.utils.encode_cell({r,c})];let v=q&&q.t!='e'?q.v:'';
+      if(v instanceof Date){const a=v.getUTCMonth()+1,b=v.getUTCDate();v=Math.min(a,b)+'-'+Math.max(a,b)}
+      o[r][c]=String(v??'').trim();if(q?.l?.Target&&/^https:/.test(q.l.Target)){(o.l??={})[r+','+c]=q.l.Target}}}return o};
+  const H={ex:/^(pratim|exercise)/i,s:/^(serij|sets?$)/i,r:/^(pakartojim|kartojim|reps?$)/i,rir:/^rir/i,m:/^(raumen|muscle)/i,v:/^(video|nuoroda)/i,d:/^(treniruot|diena|day$|workout)/i,alt:/^(alternat|keitim)/i};
+  const db={},alts={},grp={};
+  const B=G('Duomenų bazė');if(B.length){const h=B[0];let lv='Intermediate';B.forEach(r=>{const k=r.indexOf('Training Level');if(k>=0&&r[k+1])lv=r[k+1]});const L=h.indexOf(lv),C=k=>h.indexOf(k);
+    G('Sistema').forEach(r=>{const k=r.findIndex(c=>c.includes('|')&&!/^KEY/.test(c));if(k>0)grp[r[k]]=r[k-1]});
+    B.slice(1).forEach(r=>{const n=r[C('Exercise')],g=grp[r[C('Category')]+'|'+n];if(!n)return;db[n]??={r:r[L]||'8-10',v:/^https:\/\//.test(r[C('Video')])?r[C('Video')]:'',e:r[C('Equipment')]||''};if(g){alts[g]??=[];if(!alts[g].includes(n))alts[g].push(n)}})}
+  const order=[...wb.SheetNames].sort((a,b)=>(b=='Programa')-(a=='Programa'));let days=[],exs={};
+  for(const sn of order){if(/duomenų bazė|sistema|žurnalas|papildai/i.test(sn))continue;const g=G(sn);let h=null,title='',day=null;days=[];exs={};
+    g.forEach((r,ri)=>{const xi=r.findIndex(c=>H.ex.test(c)&&c.length<30);
+      if(xi>=0&&r.some(c=>H.s.test(c)&&c.length<20)){h={};for(const k in H)h[k]=r.findIndex(c=>c.length<30&&H[k].test(c));h.ex=xi;if(h.d<0){day={t:title||'',x:[]};days.push(day)}return}
+      const n=h?r[h.ex]:'';const set=h?r[h.s]:'';
+      if(n&&/\d/.test(set)){if(h.d>=0&&(r[h.d]||!day)){const t=r[h.d]||'Treniruotė';day=days.find(q=>q.t==t);if(!day){day={t,x:[]};days.push(day)}}
+        const m=h.m>=0?r[h.m]:'',bo=/BO/i.test(set),raw=(h.r>=0?r[h.r]:'').split(/\s*\/\s*BO/i)[0],v=h.v>=0?(g.l?.[ri+','+h.v]||r[h.v]):'';
+        const base=db[n]||{r:'8-10',v:'',e:''};exs[n]={...base,r:raw||base.r,v:/^https:\/\//.test(v)?v:base.v};
+        const own=h.alt>=0?r[h.alt].split(/[;\n]/).map(q=>q.trim()).filter(Boolean):[],gr=alts[grp[m+'|'+n]]||[];const alt=[...new Set([n,...own,...gr])];
+        day.x.push({b:String.fromCharCode(65+day.x.length%26),bl:r[h.ex>1?h.ex-2:0],m,n,s:bo?'1+BO':String(parseInt(set.match(/\d+/)[0])),rir:h.rir>=0?r[h.rir]:'',alt});return}
+      const t=r.find(c=>c.length>2&&c.length<80&&/treniruot|diena|\bday\b|workout/i.test(c));if(t&&!n)title=t});
+    days=days.filter(d=>d.x.length);if(days.length)break}
+  if(!days.length)return null;
+  days=days.slice(0,14).map((d,i)=>{const[a,...b]=(d.t||`${i+1} treniruotė`).split(/\s+[·|]\s+/),t=cap(a);return{t,s:(t.replace(/\s*treniruotė$/i,'')||t).slice(0,22),sub:b.join(', '),x:d.x.map(x=>{if(/^[A-Z]\d?$/.test(x.bl))x.b=x.bl;delete x.bl;return x})}});
+  const ex={};days.forEach(d=>d.x.forEach(x=>x.alt.forEach(n=>ex[n]=exs[n]||db[n]||{...exs[x.n],v:'',e:''})));
+  const fix=t=>t.replace(/[Pp]aspausk(ite)? ant pratimo pavadinimo ir (iš sąrašo pasirink(ite)? [^\s.]+|pasirink(ite)? kitą iš sąrašo)/g,'treniruotėje atidaryk pratimą ir spausk „Keisti pratimą“').replace(/[^.!?\n]*Enable Editing[^.]*\. */g,'').replace(/ lentelėje\b/g,'').replace(/^[a-zž]/,c=>c.toUpperCase());
+  const guide=[];const S=G('Supažindinimas');S.forEach((r,ri)=>r.forEach((c,ci)=>{if(c.length<80||/^SVARBU/.test(c))return;for(let k=ri-1;k>=0&&k>ri-4;k--){const h=S[k][ci];if(h){if(h.length<60&&!/žurnal/i.test(h))guide.push([/^RIR/.test(h)?h:cap(h),fix(c)]);break}}}));
+  const faq=[],Q=G('D.U.K.');Q.forEach((r,i)=>{if(/^\d+\.\s/.test(r[0])&&Q[i+1]?.[0])faq.push([r[0],fix(Q[i+1][0])])});
+  const supp=[],P=G('Papildai');let warn='';P.forEach(r=>{const a=r[0];if(!a||a=='Papildas')return;if(/^SVARBU/.test(a))warn=a;else if(r.slice(1,5).some(Boolean)){supp.at(-1)?.x.push([a,r[1],r[2],r[3],r[4]])}else if(a==a.toUpperCase()&&/\(/.test(a))supp.push({t:cap(a),x:[]});else if(supp.length)supp.at(-1).note=(supp.at(-1).note?supp.at(-1).note+'\n':'')+a});
+  return{type:'plan',at:Date.now(),days,ex,guide,faq,supp:supp.filter(g=>g.x.length),warn}}
+async function readPlan(f){toast('Skaitau failą…');try{await lib();const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true,cellFormula:false,cellHTML:false,UTC:true}),p=parse(wb);$('#tst').hidden=true;
+    if(!p){ask('Nepavyko atpažinti plano','Faile turi būti lentelė su stulpeliais „Pratimas“, „Serijos“ ir „Pakartojimai“. Atsisiųsk pavyzdinį failą ir užpildyk jį pagal savo planą.','Gerai',()=>{});return}
+    p.name=f.name;pend=p;render();scrollTo(0,0)}catch(e){console.warn(e);ask('Nepavyko atidaryti failo','Patikrink, ar tai Excel failas (.xlsx). Jei planas yra Google Sheets, atsisiųsk jį kaip „Microsoft Excel“.','Gerai',()=>{})}}
+function usePlan(){const id='p-'+Date.now().toString(36);docs[id]=pend;docs.cfg={...docs.cfg,type:'cfg',plan:id};pend=null;pick=null;save();tab='treniruote';go('treniruote')}
+
+/* ---- atsarginė kopija ---- */
+async function backup(){const n='treniruotes-kopija-'+iso(Date.now())+'.json',f=new File([JSON.stringify({app:'treniruotes',v:1,docs})],n,{type:'application/json'});
+  const ok=()=>{ls.set('tr-bk',Date.now());render();toast('Kopija paruošta.')};
+  if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});ok();return}catch(e){if(e.name=='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);ok()}
+const good=d=>d&&typeof d=='object'&&Object.entries(d).every(([k,v])=>v&&typeof v=='object'&&(k=='cfg'||v.type=='plan'&&Array.isArray(v.days)&&v.days.every(q=>Array.isArray(q.x))&&v.ex||v.type=='s'&&Array.isArray(v.ex)&&v.ex.every(e=>Array.isArray(e.sets))))&&d[d.cfg?.plan]?.type=='plan';
+async function readBackup(f){let j;try{j=JSON.parse(await f.text())}catch{}if(j?.app!='treniruotes'||!good(j.docs)){ask('Tai ne programėlės kopija','Pasirink failą, kurio pavadinimas prasideda „treniruotes-kopija“.','Gerai',()=>{});return}
+  const n=Object.values(j.docs).filter(q=>q.type=='s').length,fn=()=>{docs=j.docs;save();pend=null;ls.set('tr-bk',Date.now());go('istorija');toast('Įrašai atkurti.')};
+  Object.keys(docs).length?ask('Atkurti iš kopijos?',`Kopijoje yra ${pl(n,'treniruotė','treniruotės','treniruočių')}. Dabartiniai įrašai šiame telefone bus pakeisti.`,'Atkurti',fn):fn()}
+const needBk=()=>{const d=done();return d.length>2&&Date.now()-(ls.get('tr-bk',0)||d[0].start)>14*864e5};
+
+/* ---- skaičiavimai (pagal trenerio žurnalą) ---- */
+const swaps=()=>docs.cfg?.swaps||{},nameOf=(d,i)=>{const n=swaps()[pid()+'/'+d+'-'+i];return n&&D().ex[n]?n:D().days[d].x[i].n};
+const all=()=>Object.entries(docs).filter(([k,s])=>s?.type=='s'&&docs[s.p]?.days[s.day]&&Array.isArray(s.ex)).map(([id,s])=>({id,...s})).sort((a,b)=>a.start-b.start);
+const done=()=>all().filter(s=>s.end),active=()=>all().filter(s=>!s.end).pop();
+const oks=e=>(e?.sets||[]).filter(s=>s.ok&&s.r>0);
+const rm=e=>Math.max(0,...oks(e).map(s=>Math.max(1,s.k||0)*(30+s.r)/30));
+const ton=s=>s.ex.reduce((a,e)=>a+(timed(e.n)?0:oks(e).reduce((b,q)=>b+(q.k||0)*q.r,0)),0);
+const chain=(d,i,n,p=pid())=>done().filter(s=>s.p==p&&s.day==d&&s.ex[i]?.n==n&&oks(s.ex[i]).length).map(s=>({id:s.id,t:s.start,e:s.ex[i],z:rm(s.ex[i])}));
+const prevOf=(d,i,n,before,pp)=>{const c=chain(d,i,n,pp).filter(q=>q.t<before);if(c.length)return c.pop();
+  for(const s of done().filter(s=>s.start<before).reverse())for(const e of s.ex)if(e.n==n&&oks(e).length)return{t:s.start,e,z:rm(e)};return null};
+const stag=c=>{let k=0;c.forEach((q,i)=>{if(i)k=q.z>c[i-1].z+.005?0:k+1});return k};
+const pct=(a,b)=>{const p=Math.round((a/b-1)*100);return a>b+.005?`<span class="up">▲ +${p} %</span>`:a<b-.005?`<span class="dn">▼ ${p} %</span>`:'<span class="mut">= tiek pat</span>'};
+const st=(s,n)=>timed(n)?s.r+' s':s.k?f(s.k)+'\u00a0kg\u00a0×\u00a0'+s.r:s.r+' kart.';
+const stl=e=>oks(e).map(s=>st(s,e.n)).join(', ');
+const nextDay=()=>{const l=done().filter(s=>s.p==pid()).pop();return l?(l.day+1)%D().days.length:0};
+
+/* ---- būsena ---- */
+const TABS=[['treniruote','Treniruotė','M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12'],['progresas','Progresas','M4 19l5-6 4 3 7-9M15 7h5v5'],['istorija','Istorija','M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'],['planas','Planas','M12 3v12M7 8l5-5 5 5M4 15v5h16v-5'],['gidas','Gidas','M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14']];
+let tab='treniruote',pick=null,openEx=0,editId=null,viewId=null,fresh=false,pdet=null,gseg=0,fq='',ans={},loadedPlate=-1;
+const route=()=>{const h=location.hash.slice(1);tab=TABS.some(t=>t[0]==h)?h:'treniruote'};
+const go=t=>{editId=viewId=null;fresh=false;if(location.hash!='#'+t){try{location.hash=t}catch{}}tab=t;render();scrollTo(0,0)};
+addEventListener('hashchange',()=>{const o=tab;route();if(o!=tab){editId=viewId=null;render();scrollTo(0,0)}});
+let later=false;const soft=()=>{if(document.activeElement?.matches('input')||$('#dlg').open){later=true;sync();return}render()};
+addEventListener('focusout',()=>setTimeout(()=>{if(later&&!document.activeElement?.matches('input')&&!$('#dlg').open){later=false;render()}},250));
+const toast=m=>{const t=$('#tst');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200)};
+
+const PC=['#e8303f','#ffd02e','#38b86b','#fff','#e8303f','#ffd02e','#38b86b'];
+const bar=(n,tot,nw)=>{const s=d=>Array.from({length:tot},(_,i)=>`<i class="${i<n?'on':''} ${i==nw?'new':''}" style="height:${100-i*(tot>4?8:14)}%;--c:${PC[i%7]};--d:${d*60}px"></i>`).join('');return`<div class="bar" role="img" aria-label="${n} iš ${tot}"><div class="side l" style="height:100%">${s(-1)}</div><div class="grip"></div><div class="side" style="height:100%">${s(1)}</div></div>`};
+
+function home(){const d=pick??nextDay(),D0=D().days[d].x,ds=done(),l=ds[ds.length-1],wk=ds.filter(s=>monday(s.start)==monday(Date.now())).length,a=active();
+  const h=l?(Date.now()-(l.end||l.start))/36e5:99;
+  return`<div class="hero"><div class="w"><div class="row sp"><span>Šią savaitę</span><b>${wk} iš ${D().days.length}</b></div>${bar(Math.min(wk,D().days.length),D().days.length)}
+  ${a?`<h1>${esc(SD(a).t)}</h1><p>Pradėta ${full(a.start)} ir dar nebaigta.</p><button class="pri" data-a="resume">Tęsti treniruotę</button><button class="sec" style="width:100%;margin-top:10px" data-a="del" data-id="${esc(a.id)}">Atšaukti šią treniruotę</button>`
+  :`<h1>${esc(D().days[d].t)}</h1><p>${D().days[d].sub?esc(D().days[d].sub)+', ':''}${pl(D0.length,'pratimas','pratimai','pratimų')}, ${pl(D0.reduce((q,x)=>q+nSets(x),0),'darbinė serija','darbinės serijos','darbinių serijų')}</p><button class="pri" data-a="start" data-d="${d}" ${loaded?'':'disabled'}>${loaded?'Pradėti treniruotę':'Kraunama…'}</button>`}</div></div>
+  <div class="w">${a?'':`<div class="seg" style="grid-template-columns:repeat(${Math.min(D().days.length,D().days.length==4?2:3)},minmax(0,1fr))" aria-label="Pasirink treniruotę">${D().days.map((q,i)=>`<button data-a="pick" data-d="${i}" aria-pressed="${i==d}">${esc(q.s)}</button>`).join('')}</div>`}
+  ${!a&&h<48?`<div class="note"><p>Nuo paskutinės treniruotės praėjo mažiau nei 48 valandos. Jei kartojasi tie patys raumenys, geriau dar pailsėti.</p></div>`:''}
+  ${(a?SX(a):D0).map((x,i)=>{const n=a?a.ex[i].n:nameOf(d,i),p=prevOf(a?a.day:d,i,n,Infinity,a?a.p:pid());return`<div class="li"><span class="let">${esc(x.b)}</span><div><b>${esc(lt(n))}</b><span class="mut sm">${esc(mus(x.m))}</span><span class="sm num">${p?'Praeitą kartą '+stl(p.e):(isBO(x)?'1 + back-off':pl(nSets(x),'serija','serijos','serijų'))+' po '+goal(n,x,0)+(timed(n)?'':' kart.')}</span></div>${vid(n)}</div>`}).join('')}
+  ${needBk()?`<div class="note"><p>Pasidaryk atsarginę kopiją, kad neprarastum įrašų.</p><button class="sec" data-a="backup">Išsaugoti kopiją</button></div>`:''}</div>`}
+const vid=(n,long)=>/^https:\/\//.test(ex(n).v)?`<a class="btn" href="${esc(ex(n).v)}" target="_blank" rel="noopener" aria-label="Video: ${esc(lt(n))}">${long?'Žiūrėti video':'Video'}</a>`:'';
+
+const full1=(s,i)=>s.ex[i].sets.every(q=>q.ok);
+function work(s,edit){const X=SX(s),n=s.ex.filter((_,i)=>full1(s,i)).length,nw=loadedPlate;loadedPlate=-1;
+  return`<div class="hero top"><div class="w"><div class="row sp"><h1>${esc(SD(s).t)}</h1><button class="sec" data-a="finish">${edit?'Išsaugoti':'Baigti'}</button></div>${bar(n,X.length,nw)}</div></div><div class="w">
+  ${edit?`<p style="margin-top:16px"><label>Treniruotės data<input class="fld" type="date" id="sdate" value="${iso(s.start)}" max="${iso(Date.now())}"></label></p>`:''}
+  ${s.ex.map((e,i)=>exCard(s,e,i,X[i])).join('')}
+  <button class="pri" style="margin-top:22px" data-a="finish">${edit?'Išsaugoti pakeitimus':'Baigti treniruotę'}</button><p class="mut sm sync" style="margin-top:14px">${syncT()}</p></div>`}
+const ph=(s,i,j)=>{const x=SX(s)[i],e=s.ex[i],p=prevOf(s.day,i,e.n,s.start,s.p),q=oks(p?.e)[j];let k=q?.k??null,r=q?.r??null;
+  if(isBO(x)&&j==1&&e.sets[0].k&&(!q||e.sets[0].k!=oks(p.e)[0]?.k))k=r25(e.sets[0].k*.875);return{k,r}};
+function exCard(s,e,i,x){const o=openEx==i,dn=full1(s,i),n=e.n;
+  const head=`<button class="li" data-a="open" data-i="${i}" aria-expanded="${o}"><span class="let ${dn?'on':''}">${dn?'✓':esc(x.b)}</span><div><b ${o?'style="font-size:19px"':''}>${esc(lt(n))}</b><span class="mut sm">${o?esc(og(n)||mus(x.m)):oks(e).length?stl(e):esc(mus(x.m))}</span></div></button>`;
+  if(!o)return`<section class="ex" id="ex${i}">${head}</section>`;
+  const p=prevOf(s.day,i,n,s.start,s.p),T=timed(n),hi=rng(n)[1],ps=oks(p?.e),top=p&&!T&&(isBO(x)?ps[0]?.r>=hi:ps.length>=nSets(x)&&ps.every(q=>q.r>=hi)),w=e.sets[0].k||ph(s,i,0).k;
+  const hint=!p?`Pirmas kartas. Rinkis tokį svorį, kad pabaigoje dar liktų ${esc((x.rir||'1-2').replace('-','–'))} pakartojimai rezerve.`:T?`Praeitą kartą: ${stl(p.e)}.`:top?`<b>Didink svorį.</b> Praeitą kartą pasiekei viršutinę ribą: ${stl(p.e)}.`:`Praeitą kartą: ${stl(p.e)}. Tikslas: bent vienu pakartojimu daugiau.`;
+  return`<section class="ex open" id="ex${i}">${head}<div class="goal"><div>${isBO(x)?'1 + back-off':nSets(x)}<small>${isBO(x)||nSets(x)>1?'serijos':'serija'}</small></div><div>${goal(n,x,0)}<small>${T?'trukmė':'pakartojimai'}</small></div>${x.rir?`<div>${esc(x.rir.replace('-','–'))}<small>RIR (rezerve)</small></div>`:''}</div>
+  <div class="row wrap">${vid(n,1)}${x.alt.length>1?`<button class="sec" data-a="swap" data-i="${i}">Keisti pratimą</button>`:''}</div>
+  <p style="margin:12px 0 4px">${hint}</p>
+  ${core(x)?'':`<details><summary>Apšilimo serijos</summary><p class="sm">1. ${w?`<b>${f(r25(w*.5))} kg</b>`:'50 % darbinio svorio'}, 7–10 pakartojimų, poilsis 30–60 sek.<br>2. ${w?`<b>${f(r25(w*.75))} kg</b>`:'70–80 % darbinio svorio'}, 4–6 pakartojimai, poilsis 1–2 min.<br>Apšilimas neturi išvarginti.</p></details>`}
+  ${e.sets.map((q,j)=>{const g=ph(s,i,j),lab=isBO(x)&&j==1?'Back-off serija, 10–15 % lengviau':e.sets.length>1?(j+1)+' serija':'Darbinė serija';const st=(k,lb,v,pv)=>`<div class="step"><button data-a="dec" data-k="${k}" data-i="${i}" data-j="${j}" aria-label="Mažiau, ${lb}">−</button><label><input id="${k}${i}-${j}" inputmode="decimal" autocomplete="off" value="${f(v)}" placeholder="${pv==null?'–':f(pv)}" data-k="${k}" data-i="${i}" data-j="${j}">${lb}</label><button data-a="inc" data-k="${k}" data-i="${i}" data-j="${j}" aria-label="Daugiau, ${lb}">+</button></div>`;
+    return`<div class="set"><div class="sm"><b>${lab}</b> <span class="mut">${goal(n,x,j)}${T?'':' kart.'}</span></div><div class="row">${T?'':st('k','kg',q.k,g.k)}${st('r',T?'sekundės':'kart.',q.r,g.r)}<button class="chk" data-a="tick" data-i="${i}" data-j="${j}" aria-pressed="${!!q.ok}" aria-label="Serija atlikta">✓</button></div></div>`}).join('')}
+  ${p?'<p class="mut sm" style="margin:12px 0 0">Pilki skaičiai yra iš praeito karto. Jei padarei tiek pat, tiesiog spausk ✓.</p>':''}</section>`}
+
+function detail(s){const X=SX(s),pv=done().filter(q=>q.day==s.day&&q.start<s.start).pop(),ups=s.ex.filter((e,i)=>{const p=chain(s.day,i,e.n,s.p).filter(q=>q.t<s.start).pop();return p&&!core(X[i])&&rm(e)>p.z+.005}).length;
+  return`<div class="hero"><div class="w"><div class="row sp"><span>${fresh?'Treniruotė baigta':full(s.start)}</span><button class="sec" data-a="back">${fresh?'Gerai':'Atgal'}</button></div>${bar(s.ex.filter((_,i)=>full1(s,i)).length,X.length)}<h1>${esc(SD(s).t)}</h1><p>Pakelta iš viso ${big(ton(s))} kg${pv?`. Geresnis rezultatas: ${pl(ups,'pratimas','pratimai','pratimų')}`:''}</p></div></div><div class="w">
+  ${s.ex.map((e,i)=>{const p=chain(s.day,i,e.n,s.p).filter(q=>q.t<s.start).pop();return`<div class="li"><span class="let">${esc(X[i].b)}</span><div><b>${esc(lt(e.n))}</b><span class="num ${oks(e).length?'':'mut'}">${oks(e).length?stl(e):'Praleista'}</span></div>${oks(e).length&&!core(X[i])?`<div style="flex:none">${p?pct(rm(e),p.z):'<span class="mut sm">pirmas įrašas</span>'}</div>`:''}</div>`}).join('')}
+  <div class="row" style="margin-top:20px"><button class="sec" data-a="edit" data-id="${esc(s.id)}">Taisyti</button><button class="sec dn" data-a="del" data-id="${esc(s.id)}">Ištrinti</button></div></div>`}
+
+function prog(){const ds=done();if(!ds.length)return`<div class="hero"><div class="w"><h1>Progresas</h1><p>Po pirmos treniruotės čia matysi, kiek pakeli, o nuo antro karto – kiek pagerėjai.</p>${bar(0,D().days.length)}<button class="pri" data-a="tab" data-t="treniruote">Į treniruotę</button></div></div>`;
+  const L=[],seen=[];D().days.forEach((d,di)=>d.x.forEach((x,i)=>{if(core(x))return;const n=nameOf(di,i),c=chain(di,i,n);L.push({di,i,n,x,c,s:stag(c)})}));
+  const cm=L.filter(q=>q.c.length>1),avg=cm.length?cm.reduce((a,q)=>a+q.c[q.c.length-1].z/q.c[0].z,0)/cm.length:0,bad=L.filter(q=>q.s>=3);
+  const m0=monday(Date.now()),wk=[];for(let i=11;i>=0;i--){const d=new Date(m0);d.setDate(d.getDate()-7*i);const t=d.getTime();wk.push([t,ds.filter(s=>monday(s.start)==t).reduce((a,s)=>a+ton(s),0)])}
+  while(wk.length>4&&!wk[0][1])wk.shift();const mx=Math.max(1,...wk.map(q=>q[1])),P=Math.round((avg-1)*100);
+  return`<div class="hero"><div class="w"><h1>${!cm.length?'Pradžia užfiksuota':P>0?`Jėga paaugo ${P} %`:P<0?`Jėga ${Math.abs(P)} % žemiau starto`:'Jėga tokia pati kaip starte'}</h1><p>${cm.length?'Pratimų vidurkis, palyginti su pirmu kartu. Vertinamas svoris ir pakartojimai kartu.':'Kai pakartosi tą pačią treniruotę, čia matysi pokytį.'}</p></div></div><div class="w">
+  ${bad.length?`<h2>Ar keisti pratimą?</h2><div class="note bad"><p>3 kartus iš eilės be progreso: <b>${bad.map(q=>esc(lt(q.n))).join(', ')}</b>.</p>${[['t','Ar technika visas savaites buvo gera?'],['m','Ar gerai miegojai ir prisižiūrėjai mitybą?']].map(([k,q])=>`<p style="margin-top:12px">${q}</p><div class="row">${['Taip','Ne'].map((v,j)=>`<button class="${ans[k]===!j?'pri':'sec'}" style="width:90px;min-height:44px" data-a="ans" data-k="${k}" data-v="${j?'':1}" aria-pressed="${ans[k]===!j}">${v}</button>`).join('')}</div>`).join('')}<p style="margin-top:14px"><b>${ans.t==null||ans.m==null?'Atsakyk į abu klausimus.':!ans.t&&!ans.m?'Sutvarkyk ir techniką, ir atsistatymą: miegą bei mitybą. Pratimo dar nekeisk.':!ans.t?'Pirmiausia sumažink svorį ir sutvarkyk techniką. Pratimo dar nekeisk.':!ans.m?'Problema ne pratime, o atsistatyme. Sutvarkyk miegą ir mitybą.':'Pratimą verta keisti. Treniruotėje atidaryk jį ir spausk „Keisti pratimą“.'}</b></p></div>`:''}
+  <h2>Pakelta per savaitę, kg</h2><div class="bars num">${wk.map(([t,v],i)=>`<div><span>${v&&(wk.length<7||i==wk.length-1||v==mx)?big(v):''}</span><i style="height:${v/mx*72}%"></i><span>${wk.length<7||(wk.length-1-i)%3==0?(new Date(t).getMonth()+1)+'-'+String(new Date(t).getDate()).padStart(2,'0'):'&nbsp;'}</span></div>`).join('')}</div><p class="mut sm" style="margin-top:8px">Tai apimtis, ne progresas. Data rodo savaitės pirmadienį.</p>
+  ${D().days.map((_,di)=>`<h2>${esc(D().days[di].t)}</h2>`+L.filter(q=>q.di==di).map(q=>{const c=q.c,l=c[c.length-1],k=di+'-'+q.i,o=pdet==k;return`<button class="li" data-a="pdet" data-k="${k}" aria-expanded="${o}"><div><b>${esc(lt(q.n))}</b><span class="sm ${q.s>=3?'dn':'mut'} num">${q.s>=3?'3 kartus be progreso':l?stl(l.e):'Dar nėra įrašų'}</span></div>${c.length>1?spark(c):''}<div style="flex:0 0 74px;text-align:right">${c.length>1?pct(l.z,c[0].z):c.length?'<span class="mut sm">pradžia</span>':''}</div></button>${o&&c.length?`<div style="padding:10px 0 18px"><table class="num"><tr><th>Data</th><th>Serijos</th><th>Pokytis</th></tr>${c.map((r,j)=>`<tr><td>${iso(r.t).slice(5)}</td><td>${stl(r.e)}</td><td>${j?pct(r.z,c[j-1].z):'pradžia'}</td></tr>`).reverse().join('')}</table></div>`:''}`}).join('')).join('')}
+  <p class="mut sm" style="margin-top:18px">Pilvo preso pratimai nevertinami. Pakeitus pratimą, skaičiuojama iš naujo.</p></div>`}
+const spark=c=>{const z=c.map(q=>q.z),a=Math.min(...z),b=Math.max(...z);return`<svg class="spark" viewBox="0 0 66 30" aria-hidden="true"><polyline points="${z.map((v,i)=>(i/(z.length-1)*66).toFixed(1)+','+(b>a?27-(v-a)/(b-a)*24:15).toFixed(1)).join(' ')}"/></svg>`};
+
+function hist(){const ds=done().reverse();let m='';return`<div class="hero"><div class="w"><h1>${ds.length?'Atlikta '+pl(ds.length,'treniruotė','treniruotės','treniruočių'):'Istorija'}</h1><p>${ds.length?'Paspausk treniruotę, jei nori ją peržiūrėti ar pataisyti.':'Čia atsiras visos tavo baigtos treniruotės.'}</p></div></div><div class="w">${ds.map(s=>{const d=new Date(s.start),k=d.getFullYear()+' m. '+MO[d.getMonth()],h=k!=m?`<h2>${m=k}</h2>`:'';return h+`<button class="li" data-a="view" data-id="${esc(s.id)}"><span class="let">${d.getDate()}</span><div><b>${esc(SD(s).t)}</b><span class="mut sm num">${big(ton(s))} kg, ${pl(s.ex.filter(e=>oks(e).length).length,'pratimas','pratimai','pratimų')}</span></div><span class="mut" aria-hidden="true">›</span></button>`}).join('')}
+  ${ds.length?'<button class="sec" style="margin-top:22px" data-a="copy">Kopijuoti viską į Excel</button>':''}<p class="mut sm sync" style="margin-top:16px">${syncT()}</p></div>`}
+
+const acc=(t,b)=>`<details><summary>${esc(t)}</summary><div class="txt">${esc(b)}</div></details>`;
+const OWN=[['Kaip žymėti serijas','Atidaryk pratimą, įrašyk svorį bei pakartojimus ir spausk ✓. Pilki skaičiai yra iš praeito karto: jei padarei tiek pat, užtenka spausti ✓.'],['Kas yra RIR','RIR rodo, kiek pakartojimų dar būtum galėjęs padaryti. 2 RIR reiškia, kad liko maždaug du pakartojimai.'],['Kas yra back-off serija','Po pagrindinės serijos svoris sumažinamas 10–15 % ir atliekama dar viena serija su daugiau pakartojimų.'],['Kaip skaičiuojamas progresas','Iš svorio ir pakartojimų apskaičiuojama, kiek maždaug pakeltum vieną kartą. Todėl daugiau pakartojimų su tuo pačiu svoriu irgi yra progresas.']];
+const faqL=()=>{const q=fq.toLowerCase().trim(),r=D().faq.filter(a=>!q||a.join(' ').toLowerCase().includes(q));return r.map(a=>acc(...a)).join('')||'<p class="mut" style="margin-top:14px">Nieko neradau. Pabandyk kitą žodį.</p>'};
+function gid(){const p=D(),S=[['Pagrindai',1],['Klausimai',p.faq.length],['Papildai',p.supp.length]].map((q,i)=>[...q,i]).filter(q=>q[1]);if(!S.some(q=>q[2]==gseg))gseg=0;
+  return`<div class="hero"><div class="w"><h1>Gidas</h1><p>${p.guide.length?'Paaiškinimai iš tavo plano failo.':'Trumpai apie tai, kaip viskas veikia.'}</p></div></div><div class="w">${S.length>1?`<div class="seg" style="grid-template-columns:repeat(${S.length},minmax(0,1fr))">${S.map(([n,,i])=>`<button data-a="gseg" data-d="${i}" aria-pressed="${i==gseg}">${n}</button>`).join('')}</div>`:''}
+  ${gseg==0?(p.guide.length?p.guide:OWN).map(g=>acc(...g)).join('')
+  :gseg==1?`<input class="fld" id="fq" type="search" placeholder="Ieškoti, pvz., serijos" aria-label="Ieškoti klausimuose" value="${esc(fq)}"><div id="faq">${faqL()}</div>`
+  :`${p.warn?`<div class="note"><p>${esc(p.warn)}</p></div>`:''}${p.supp.map(g=>`<h2>${esc(g.t)}</h2>${g.x.map(x=>`<details><summary><span>${esc(x[0])}<span class="mut sm" style="display:block;font-weight:400">${esc([x[1],x[2].charAt(0).toLowerCase()+x[2].slice(1)].filter(Boolean).join(', '))}</span></span></summary><div class="txt">${esc(x[3])}${x[4]?'\n'+esc(x[4]):''}</div></details>`).join('')}${g.note?`<p class="mut sm" style="margin-top:10px;white-space:pre-line">${esc(g.note)}</p>`:''}`).join('')}`}</div>`}
+const up=(c,t)=>`<label class="file ${c}">${t}<input type="file" data-f="xls" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>`,rs=`<label class="file sec">Atkurti iš kopijos<input type="file" data-f="bk" accept=".json,application/json"></label>`,ex0=`<a class="btn" href="pavyzdys.xlsx" download style="width:100%;justify-content:center">Atsisiųsti pavyzdinį Excel</a>`;
+function planV(){
+  if(pend){const n=pend.days.reduce((a,d)=>a+d.x.length,0),c=n%10==1&&n%100!=11;return`<div class="hero"><div class="w">${bar(Math.min(7,pend.days.length),Math.min(7,pend.days.length))}<h1>Planas perskaitytas</h1><p>${pl(pend.days.length,'treniruotė','treniruotės','treniruočių')}, ${pl(n,'pratimas','pratimai','pratimų')}. Peržiūrėk, ar viskas teisinga.</p><button class="pri" data-a="usePlan">Naudoti šį planą</button><button class="sec" style="width:100%;margin-top:10px" data-a="nopend">Atšaukti</button></div></div><div class="w">${pend.days.map(d=>`<h2>${esc(d.t)}</h2>${d.x.map(x=>`<div class="li"><span class="let">${esc(x.b)}</span><div><b>${esc(lt(x.n))}</b><span class="mut sm">${isBO(x)?'1 + back-off':pl(nSets(x),'serija','serijos','serijų')}, ${esc(pend.ex[x.n].r)}${/min|sek/i.test(pend.ex[x.n].r)?'':' kart.'}${pend.ex[x.n].v?', yra video':''}</span></div></div>`).join('')}`).join('')}</div>`}
+  if(!D()){const ph=/iPhone|iPad|Android/.test(navigator.userAgent)&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone;return`<div class="hero"><div class="w">${bar(2,5)}<h1>Tavo treniruotės telefone</h1><p>Įkelk savo planą iš Excel. Programėlė sudės treniruotes, o tu žymėsi svorius ir matysi progresą.</p>${up('pri','Įkelti Excel planą')}</div></div><div class="w">
+   ${ph?`<div class="note"><p><b>Pirma įsidėk programėlę į telefoną</b>, tik tada kelk planą.</p><p>${/Android/.test(navigator.userAgent)?'Naršyklės meniu ⋮ pasirink „Pridėti prie pagrindinio ekrano“.':'Naršyklėje Safari spausk „Bendrinti“, tada „Į pradžios ekraną“.'} Atidaryk ją iš naujos piktogramos.</p></div>`:''}
+   <h2>Neturi tinkamo failo?</h2><p>Atsisiųsk pavyzdį ir surašyk savo pratimus.</p>${ex0}<h2>Jau naudojaisi anksčiau?</h2>${rs}<p class="mut sm" style="margin-top:22px">Planas ir įrašai lieka tik tavo įrenginyje. Niekas kitas jų nemato.</p></div>`}
+  const b=ls.get('tr-bk',0);return`<div class="hero"><div class="w"><h1>Planas ir duomenys</h1><p>${esc(D().name||'Tavo planas')}, įkeltas ${full(D().at)}</p></div></div><div class="w"><h2>Atsarginė kopija</h2><p>Įrašai yra tik šiame telefone. Išsaugok kopiją, pavyzdžiui, savo Google Drive. ${b?'Paskutinė kopija: '+full(b)+'.':'Kopijos dar nėra.'}</p><button class="pri" data-a="backup">Išsaugoti kopiją</button><div style="height:10px"></div>${rs}
+   <h2>Naujas planas</h2><p>Senos treniruotės liks istorijoje.${active()?' Pirma užbaik pradėtą treniruotę.':''}</p>${active()?'':up('sec','Įkelti naują Excel')}<div style="height:10px"></div>${ex0}<p class="mut sm sync" style="margin-top:18px">${syncT()}</p></div>`}
+
+let training=false;
+function render(){const a=active(),e=editId&&docs[editId]?{id:editId,...docs[editId]}:null,v=viewId&&docs[viewId]?{id:viewId,...docs[viewId]}:null;
+  document.querySelector('nav').hidden=!D()||!!pend;$('#app').innerHTML=e?work(e,1):v?detail(v):tab=='progresas'?prog():tab=='istorija'?hist():!D()||pend||tab=='planas'?planV():tab=='gidas'?gid():a&&training?work(a):home();
+  $('#nav').innerHTML=TABS.map(([k,n,p])=>`<button data-a="tab" data-t="${k}" ${k==tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${n}</button>`).join('')}
+const cur=()=>editId||active()?.id;
+const center=i=>setTimeout(()=>{const e=$('#ex'+i),t=$('.top');if(e)scrollTo({top:e.getBoundingClientRect().top+scrollY-(t?.offsetHeight||0)-8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},40);
+
+/* ---- poilsio laikmatis ---- */
+let end=ls.get('tr-rest',0),mins=ls.get('tr-min',3),beeped=end<Date.now(),ac,from=ls.get('tr-from',0);
+const setRest=()=>{end=from+mins*6e4;beeped=end<Date.now();ls.set('tr-rest',end);ls.set('tr-from',from);ls.set('tr-min',mins);drawT(true)};
+const stopRest=()=>{end=0;ls.set('tr-rest',0);drawT()};
+function drawT(full){const b=$('#tm'),l=Math.ceil((end-Date.now())/1e3),on=end&&l>-60;b.hidden=!on;document.body.classList.toggle('rest',!!on);if(!on)return;
+  if(full||!b.firstChild)b.innerHTML=`<div class="w row"><span class="big num" id="tt"></span><span style="flex:1" id="tl"></span>${[2,3,4].map(m=>`<button data-a="mins" data-m="${m}" aria-pressed="${m==mins}" style="${m==mins?'background:var(--bg);color:var(--ink);font-weight:600':''}">${m} min</button>`).join('')}<button data-a="norest" aria-label="Baigti poilsį">✕</button></div>`;
+  $('#tt').textContent=l>0?Math.floor(l/60)+':'+String(l%60).padStart(2,'0'):'0:00';$('#tl').textContent=l>0?'':'Pirmyn!';b.classList.toggle('end',l<=0);
+  if(l<=0&&!beeped){beeped=true;try{navigator.vibrate?.([200,100,200])}catch{}try{[0,.25].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.15)})}catch{}}}
+setInterval(()=>drawT(),500);
+
+/* ---- veiksmai ---- */
+const ask=(h,b,y,fn)=>{const d=$('#dlg');d.innerHTML=`<h3>${h}</h3><p style="margin:10px 0 16px">${b}</p><button class="pri" id="yes">${y}</button><button class="sec" style="width:100%;margin-top:10px" data-a="close">Ne, grįžti</button>`;$('#yes').onclick=()=>{d.close();fn()};d.showModal()};
+const A={
+ usePlan,backup,nopend:()=>{pend=null;render()},
+ tab:b=>{training=false;pend=null;go(b.dataset.t)},
+ pick:b=>{pick=+b.dataset.d;render()},
+ resume:()=>{training=true;const s=active();openEx=Math.max(0,s.ex.findIndex((_,i)=>!full1(s,i)));render();scrollTo(0,0)},
+ start:b=>{const d=+b.dataset.d,id='s-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);docs[id]={type:'s',p:pid(),day:d,start:Date.now(),end:null,ex:D().days[d].x.map((x,i)=>({n:nameOf(d,i),sets:Array.from({length:nSets(x)},()=>({k:null,r:null,ok:false}))}))};save(id,1);training=true;openEx=0;pick=null;render();scrollTo(0,0)},
+ open:b=>{const i=+b.dataset.i;openEx=openEx==i?-1:i;render();if(openEx>=0)center(i)},
+ inc:b=>bump(b,1),dec:b=>bump(b,-1),
+ tick:b=>{const id=cur(),s=docs[id],i=+b.dataset.i,j=+b.dataset.j,e=s.ex[i],q=e.sets[j],x=SX(s)[i];
+  if(q.ok)q.ok=false;else{const g=ph({id,...s},i,j);q.r??=g.r;if(!timed(e.n))q.k??=g.k;
+   if(q.k==null&&!light(e.n,x)){toast('Įrašyk svorį. Jei be svorio, rašyk 0.');$('#k'+i+'-'+j).focus();return}
+   if(!q.r){toast(timed(e.n)?'Įrašyk, kiek sekundžių išlaikei.':'Įrašyk, kiek pakartojimų padarei.');$('#r'+i+'-'+j).focus();q.r=null;return}
+   q.ok=true;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+   const fin=full1(s,i),left=s.ex.findIndex((_,y)=>!full1(s,y));
+   if(!editId&&left>=0){from=Date.now();setRest()}else if(!editId)stopRest();
+   if(fin){loadedPlate=s.ex.filter((_,y)=>full1(s,y)).length-1;const nx=s.ex.findIndex((_,y)=>y>i&&!full1(s,y));if(!editId){openEx=nx>=0?nx:left;if(openEx>=0)center(openEx)}}}
+  save(id);render()},
+ finish:()=>{const id=cur(),s=docs[id];s.ex.forEach(e=>e.sets.forEach(q=>{if(q.r&&(q.k!=null||timed(e.n)))q.ok=true}));
+  if(!s.ex.some(e=>oks(e).length)){toast('Dar nepažymėta nė viena serija.');return}
+  const fin=()=>{const ed=!!editId;s.end??=Date.now();save(id,1);stopRest();training=false;editId=null;viewId=id;fresh=!ed;tab=ed?'istorija':'treniruote';render();scrollTo(0,0)};
+  const left=s.ex.filter((_,i)=>!full1(s,i)).length;left&&!editId?ask('Baigti treniruotę?',`Dar liko ${pl(left,'nebaigtas pratimas','nebaigti pratimai','nebaigtų pratimų')}. Nepažymėtos serijos nebus įskaičiuotos.`,'Baigti treniruotę',fin):fin()},
+ swap:b=>{const id=cur(),s=docs[id],i=+b.dataset.i,x=SX(s)[i],has=s.ex[i].sets.some(q=>q.r||q.k),d=$('#dlg');
+  d.innerHTML=`<h3>Keisti pratimą</h3><p style="margin:8px 0">Keisk tik jei pratimo nėra salėje, jis kelia nemalonų skausmą arba 3 savaites nėra progreso. Pakeitimas galios ir kitoms treniruotėms.${has?' <b>Jau įrašytos šio pratimo serijos bus išvalytos.</b>':''}</p>${x.alt.map(n=>`<div class="row" style="border-bottom:1px solid var(--line)"><button class="li" style="border:0" data-a="swapto" data-i="${i}" data-n="${esc(n)}" ${n==s.ex[i].n?'disabled':''}><div><b>${esc(lt(n))}</b><span class="mut sm">${n==s.ex[i].n?'Dabar pasirinktas':esc(og(n))+(n==x.n?' (pagal planą)':'')}</span></div></button>${vid(n)}</div>`).join('')}<button class="sec" style="width:100%;margin-top:16px" data-a="close">Nekeisti</button>`;d.showModal()},
+ swapto:b=>{const id=cur(),s=docs[id],i=+b.dataset.i,n=b.dataset.n;s.ex[i].n=n;s.ex[i].sets.forEach(q=>{q.k=q.r=null;q.ok=false});save(id);
+  if(!editId){const c=docs.cfg||{type:'cfg'};c.swaps={...c.swaps,[s.p+'/'+s.day+'-'+i]:n};docs.cfg=c;save('cfg')}$('#dlg').close();render()},
+ close:()=>$('#dlg').close(),
+ del:b=>{const id=b.dataset.id;ask('Ištrinti treniruotę?','Visos jos serijos dings ir iš progreso. Atkurti nebus galima.','Ištrinti',()=>{delete docs[id];save(id,1);viewId=editId=null;training=false;stopRest();render();scrollTo(0,0)})},
+ view:b=>{viewId=b.dataset.id;fresh=false;render();scrollTo(0,0)},back:()=>{viewId=null;fresh=false;render();scrollTo(0,0)},
+ edit:b=>{editId=b.dataset.id;viewId=null;openEx=0;tab='istorija';render();scrollTo(0,0)},
+ pdet:b=>{pdet=pdet==b.dataset.k?null:b.dataset.k;render()},
+ ans:b=>{ans[b.dataset.k]=!!b.dataset.v;render()},
+ gseg:b=>{gseg=+b.dataset.d;render()},
+ mins:b=>{mins=+b.dataset.m;setRest()},norest:stopRest,
+ copy:async()=>{const mxs=Math.max(2,...done().flatMap(s=>s.ex.map(e=>e.sets.length))),t=[['Data','Treniruotė','Pratimas','Originalus pavadinimas',...[...Array(mxs)].flatMap((_,j)=>[`S${j+1} (kg)`,`S${j+1} (kart.)`])].join('\t'),...done().flatMap(s=>s.ex.filter(e=>oks(e).length).map(e=>[iso(s.start),SD(s).t,lt(e.n),e.n,...[...Array(mxs).keys()].flatMap(j=>e.sets[j]?.ok?[f(e.sets[j].k),e.sets[j].r]:['',''])].join('\t')))].join('\n');try{await navigator.clipboard.writeText(t);toast('Nukopijuota. Įklijuok į tuščią Excel lapą.')}catch{toast('Nepavyko nukopijuoti. Pabandyk dar kartą.')}}
+};
+function bump(b,d){const{k,i,j}=b.dataset,id=cur(),s=docs[id],e=s.ex[i],q=e.sets[j],g=ph({id,...s},+i,+j),T=timed(e.n),sp=k=='k'?2.5:T?5:1;
+  const v=q[k]??g[k]??(k=='k'?0:T?60-d*5:rng(e.n)[0]-d);q[k]=Math.max(0,Math.round((v+d*sp)*100)/100);$('#'+k+i+'-'+j).value=f(q[k]);save(id)}
+addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a]?.(b)});
+$('#dlg').addEventListener('close',()=>{if(later){later=false;render()}});
+addEventListener('input',e=>{const t=e.target;if(t.type=='file')return;if(t.id=='fq'){fq=t.value;$('#faq').innerHTML=faqL();return}
+  if(t.dataset.k&&t.dataset.j){const id=cur(),q=docs[id]?.ex[t.dataset.i].sets[t.dataset.j];if(!q)return;const v=pn(t.value);q[t.dataset.k]=t.dataset.k=='r'&&v!=null?Math.round(v):v;if(t.dataset.k=='r'&&!v&&q.ok){q.ok=false;t.closest('.set').querySelector('.chk').setAttribute('aria-pressed','false')}save(id)}});
+addEventListener('change',e=>{if(e.target.type=='file'){const f=e.target.files[0],k=e.target.dataset.f;e.target.value='';if(f)k=='xls'?readPlan(f):readBackup(f);return}if(e.target.id=='sdate'&&e.target.value&&editId){const s=docs[editId],[y,m,d]=e.target.value.split('-').map(Number),n=new Date(s.start);n.setFullYear(y,m-1,d);const df=n-s.start;s.start+=df;if(s.end)s.end+=df;save(editId)}});
+addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.step input'))e.target.blur()});
+route();render();drawT(true);
+if('serviceWorker'in navigator&&/^https|localhost/.test(location.protocol+location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
+}
+</script></body></html>
